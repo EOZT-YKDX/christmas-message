@@ -36,18 +36,19 @@
     ORNAMENT_EMOJI["penguin"] = "🐧"; ORNAMENT_EMOJI["reindeer"] = "🦌";
     ORNAMENT_EMOJI["ball-red"] = "🔴"; ORNAMENT_EMOJI["ball-blue"] = "🔵";
   }
-  // 固定槽位（百分比坐标，均在树冠范围内）
-  const SLOTS = [
-    { x: 50, y: 22 }, { x: 40, y: 20 }, { x: 16, y: 40 }, { x: 64, y: 40 },
-    { x: 27, y: 58 }, { x: 53, y: 58 }, { x: 27, y: 76 }, { x: 75, y: 76 }, { x: 50, y: 64 }
-  ];
+  // 单棵树最多挂件数：超过则自动启用下一棵树
+  const MAX_ORNAMENTS_PER_TREE = 12;
+  // 挂件碰撞半径（512x800 画布像素），避免后挂覆盖先挂
+  const ORNAMENT_RADIUS = 28;
+  // 祝福墙默认只展示最新的前几条，其余折叠
+  const WALL_PREVIEW_LIMIT = 5;
 
   // ---------- DOM ----------
   const $ = (id) => document.getElementById(id);
   const stage = $("tree-stage");
   const frame = $("tree-frame");
   const layer = $("ornament-layer");
-  const slotLayer = $("slot-layer");
+  const selector = $("tree-selector");
   const ghost = $("ghost");
   const titleEl = $("tree-title");
   const subtitleEl = $("tree-subtitle");
@@ -58,6 +59,7 @@
   const submitBtn = $("btn-submit");
   const wallList = $("wall-list");
   const wallCount = $("wall-count");
+  const wallToggle = $("wall-toggle");
   const composer = $("composer");
   const ownerHint = $("owner-hint");
   const btnManage = $("btn-manage");
@@ -73,9 +75,6 @@
   const shareText = $("share-text");
   const btnCopyLink = $("btn-copy-link");
   const btnCopyText = $("btn-copy-text");
-  const qrToggle = $("btn-qr-toggle");
-  const qrPanel = $("qr-panel");
-  const qrClose = $("btn-qr-close");
   const qrCode = $("qr-code");
 
   // ---------- 状态 ----------
@@ -86,7 +85,9 @@
   let isOwner = false;
   let selectedType = "red-bauble";
   let selectedPos = null;
+  let currentTreeIndex = 0;
   let submitting = false;
+  let wallExpanded = false;
 
   // ---------- 工具 ----------
   function clearEl(el) {
@@ -219,12 +220,6 @@
     }
   }
 
-  function toggleQr(force) {
-    const open = (typeof force === "boolean") ? force : qrPanel.hidden;
-    qrPanel.hidden = !open;
-    qrToggle.setAttribute("aria-expanded", open ? "true" : "false");
-  }
-
   // ---------- 挂件视觉（图片直链 + Emoji 兜底） ----------
   function fillOrnamentVisual(container, type) {
     const img = document.createElement("img");
@@ -268,6 +263,42 @@
     return { x: Math.round(x / 5.12), y: Math.round(y / 8.0) };
   }
 
+  // 画布像素 <-> 百分比（树框 512x800）
+  function imgX(pct) { return pct * 5.12; }
+  function imgY(pct) { return pct * 8.0; }
+  function pctX(px) { return px / 5.12; }
+  function pctY(px) { return px / 8.0; }
+
+  function overlaps(a, b) {
+    const dx = imgX(a.x) - imgX(b.x);
+    const dy = imgY(a.y) - imgY(b.y);
+    const min = ORNAMENT_RADIUS * 2;
+    return (dx * dx + dy * dy) < (min * min);
+  }
+
+  function anyOverlap(pos, list) {
+    return list.some(function (o) { return overlaps(pos, o); });
+  }
+
+  // 在当前树内寻找一个不遮挡已挂挂件的位置（优先原位置，其次向外螺旋搜索）
+  function findFreePosition(xPct, yPct) {
+    const pos = clampToTree(xPct, yPct);
+    const current = treeOrnaments().map(function (o) { return { x: o.x_percent, y: o.y_percent }; });
+    if (!anyOverlap(pos, current)) return pos;
+    const step = ORNAMENT_RADIUS;
+    const maxR = ORNAMENT_RADIUS * 4;
+    for (let r = step; r <= maxR; r += step) {
+      for (let ang = 0; ang < 360; ang += 20) {
+        const a = ang * Math.PI / 180;
+        const nx = pos.x + pctX(Math.cos(a) * r);
+        const ny = pos.y + pctY(Math.sin(a) * r);
+        const cand = clampToTree(nx, ny);
+        if (!anyOverlap(cand, current)) return cand;
+      }
+    }
+    return pos;
+  }
+
   function selectPosition(x, y) {
     selectedPos = { x: x, y: y };
     positionHint.textContent = "已选择挂放点，填写祝福后点「挂上祝福」";
@@ -281,25 +312,51 @@
     ghost.classList.add("show");
   }
 
-  // ---------- 渲染 ----------
-  function renderSlots() {
-    SLOTS.forEach(function (s) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "slot";
-      b.setAttribute("aria-label", "挂件槽位");
-      placeOrnament(b, s.x, s.y);
-      b.addEventListener("click", function (ev) {
-        ev.stopPropagation();
-        selectPosition(s.x, s.y);
-      });
-      slotLayer.appendChild(b);
-    });
+  // ---------- 多棵树 ----------
+  function treeCount() {
+    return Math.max(1, Math.ceil(ornaments.length / MAX_ORNAMENTS_PER_TREE));
   }
 
-  function renderOrnaments() {
+  // 当前这棵树上的挂件（按加入顺序均匀分配到各棵树）
+  function treeOrnaments() {
+    const start = currentTreeIndex * MAX_ORNAMENTS_PER_TREE;
+    return ornaments.slice(start, start + MAX_ORNAMENTS_PER_TREE);
+  }
+
+  function renderTreeSelector() {
+    clearEl(selector);
+    const count = treeCount();
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tree-tab" + (i === currentTreeIndex ? " active" : "");
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", i === currentTreeIndex ? "true" : "false");
+      b.textContent = "第 " + (i + 1) + " 棵";
+      b.addEventListener("click", function () { switchTree(i); });
+      selector.appendChild(b);
+    }
+  }
+
+  function clearSelection() {
+    selectedPos = null;
+    ghost.classList.remove("show");
+    clearEl(ghost);
+    positionHint.textContent = "点击圣诞树上的位置，挂上你的祝福";
+  }
+
+  function switchTree(i) {
+    if (i === currentTreeIndex) return;
+    currentTreeIndex = i;
+    clearSelection();
+    renderTreeSelector();
+    renderCurrentTree();
+  }
+
+  // ---------- 渲染 ----------
+  function renderCurrentTree() {
     clearEl(layer);
-    ornaments.forEach(function (o) {
+    treeOrnaments().forEach(function (o) {
       const el = buildOrnament(o.ornament_type);
       placeOrnament(el, o.x_percent, o.y_percent);
       el.title = o.nickname + "：" + o.message;
@@ -308,35 +365,70 @@
   }
 
   function renderWall() {
-    wallCount.textContent = "留言墙 · " + ornaments.length + " 份祝福";
+    wallCount.textContent = "祝福墙 · " + ornaments.length + " 条祝福";
     clearEl(wallList);
     if (ornaments.length === 0) {
+      wallToggle.hidden = true;
       const empty = document.createElement("li");
       empty.className = "wall-empty";
-      empty.textContent = "还没有祝福，来挂上第一个吧～";
+      empty.textContent = "还没有装饰，来挂上第一个吧～";
       wallList.appendChild(empty);
       return;
     }
-    ornaments.slice().reverse().forEach(function (o) {
+
+    // 按时间倒序：最新挂的排在最前（id 递增即时间先后）
+    const sorted = ornaments.slice().sort(function (a, b) {
+      return (b.id || 0) - (a.id || 0);
+    });
+    const showAll = wallExpanded || sorted.length <= WALL_PREVIEW_LIMIT;
+    const list = showAll ? sorted : sorted.slice(0, WALL_PREVIEW_LIMIT);
+
+    list.forEach(function (o) {
       const li = document.createElement("li");
       li.className = "wall-item";
+
       const icon = document.createElement("span");
       icon.className = "wall-icon";
-      icon.textContent = ornamentEmoji(o.ornament_type);
-      const body = document.createElement("div");
-      body.className = "wall-body";
-      const name = document.createElement("strong");
+      const src = ORNAMENT_IMG[o.ornament_type];
+      if (src) {
+        const img = document.createElement("img");
+        img.className = "wall-icon-img";
+        img.src = src;
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.addEventListener("error", function () {
+          img.remove();
+          icon.textContent = ornamentEmoji(o.ornament_type);
+        });
+        icon.appendChild(img);
+      } else {
+        icon.textContent = ornamentEmoji(o.ornament_type);
+      }
+
+      const name = document.createElement("span");
       name.className = "wall-name";
       name.textContent = o.nickname;
-      const msg = document.createElement("p");
-      msg.className = "wall-msg";
-      msg.textContent = o.message;
-      body.appendChild(name);
-      body.appendChild(msg);
+
       li.appendChild(icon);
-      li.appendChild(body);
+      li.appendChild(name);
       wallList.appendChild(li);
     });
+
+    // 超过预览上限时，下方显示下拉图标按键用于查看全部
+    if (sorted.length > WALL_PREVIEW_LIMIT) {
+      wallToggle.hidden = false;
+      wallToggle.textContent = "";
+      wallToggle.setAttribute("aria-label", wallExpanded ? "收起全部" : "展开全部");
+      wallToggle.setAttribute("aria-expanded", wallExpanded ? "true" : "false");
+      const icon = document.createElement("span");
+      icon.className = "icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = wallExpanded ? "expand_less" : "expand_more";
+      wallToggle.appendChild(icon);
+    } else {
+      wallToggle.hidden = true;
+    }
   }
 
   // ---------- 挂件类型选择器 ----------
@@ -402,12 +494,13 @@
     treeData = data;
     isOwner = data.is_owner === true;
     allOrnaments = data.ornaments || [];
-    // 树上与留言墙仅展示可见挂件；隐藏挂件只在所有者管理面板出现
+    // 树上与祝福墙仅展示可见挂件；隐藏挂件只在所有者管理面板出现
     ornaments = allOrnaments.filter(function (o) { return o.status !== "hidden"; });
     titleEl.textContent = data.title + " 的圣诞树";
     document.title = data.title + " 的圣诞树 · 圣诞树留言";
     applyTreeVisual(data.tree_type, data.topper_type, data.background_type);
-    renderOrnaments();
+    renderCurrentTree();
+    renderTreeSelector();
     renderWall();
     applyOwnerMode();
     renderShare();
@@ -440,6 +533,17 @@
       return;
     }
 
+    // 当前树满了就自动切到下一棵（必要时新建一棵）
+    let target = currentTreeIndex;
+    while (ornaments.length >= (target + 1) * MAX_ORNAMENTS_PER_TREE) target++;
+    if (target !== currentTreeIndex) {
+      currentTreeIndex = target;
+      renderTreeSelector();
+      renderCurrentTree();
+    }
+    // 再次确保落点不遮挡本树已挂挂件
+    selectedPos = findFreePosition(selectedPos.x, selectedPos.y);
+
     setSubmitting(true);
     try {
       const created = await api("/api/ornaments", {
@@ -464,12 +568,10 @@
 
       ornaments.push(created);
       renderWall();
+      renderTreeSelector();
 
       messageEl.value = "";
-      selectedPos = null;
-      ghost.classList.remove("show");
-      clearEl(ghost);
-      positionHint.textContent = "点击圣诞树上的位置，挂上你的祝福";
+      clearSelection();
       toast("祝福已挂上 🎄");
     } catch (err) {
       toast(err.message || "提交失败");
@@ -484,13 +586,11 @@
       composer.hidden = true;
       ownerHint.hidden = false;
       btnManage.hidden = false;
-      slotLayer.hidden = true;
       stage.style.cursor = "default";
     } else {
       composer.hidden = false;
       ownerHint.hidden = true;
       btnManage.hidden = true;
-      slotLayer.hidden = false;
       stage.style.cursor = "";
     }
   }
@@ -511,7 +611,9 @@
 
   function syncVisibleOrnaments() {
     ornaments = allOrnaments.filter(function (o) { return o.status !== "hidden"; });
-    renderOrnaments();
+    if (currentTreeIndex >= treeCount()) currentTreeIndex = treeCount() - 1;
+    renderCurrentTree();
+    renderTreeSelector();
     renderWall();
   }
 
@@ -663,7 +765,7 @@
     const rect = frame.getBoundingClientRect();
     const xPct = (e.clientX - rect.left) / rect.width * 100;
     const yPct = (e.clientY - rect.top) / rect.height * 100;
-    const pos = clampToTree(xPct, yPct);
+    const pos = findFreePosition(xPct, yPct);
     selectPosition(pos.x, pos.y);
   }
 
@@ -672,7 +774,6 @@
     subtitleEl.textContent = msg && msg !== "圣诞树不存在" ? msg : "";
     $("composer").hidden = true;
     $("wall").hidden = true;
-    slotLayer.hidden = true;
     $("tree-page").classList.add("is-missing");
   }
 
@@ -683,11 +784,14 @@
       return;
     }
     initPicker();
-    renderSlots();
     renderShare();
     renderQrCode();
     stage.addEventListener("click", onStageClick);
     submitBtn.addEventListener("click", onSubmit);
+    wallToggle.addEventListener("click", function () {
+      wallExpanded = !wallExpanded;
+      renderWall();
+    });
     btnManage.addEventListener("click", openOwnerPanel);
     $("owner-panel-close").addEventListener("click", closeOwnerPanel);
     $("owner-panel-backdrop").addEventListener("click", closeOwnerPanel);
@@ -698,12 +802,9 @@
     btnCopyText.addEventListener("click", function () {
       doCopy(buildShareText(getShareUrl()), "文案已复制");
     });
-    qrToggle.addEventListener("click", function () { toggleQr(); });
-    qrClose.addEventListener("click", function () { toggleQr(false); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         if (!ownerPanel.hidden) closeOwnerPanel();
-        if (!qrPanel.hidden) toggleQr(false);
       }
     });
     loadTree().catch(function (err) {

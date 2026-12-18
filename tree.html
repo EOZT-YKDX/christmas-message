@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=content_copy,share,menu,visibility_off,flag,qr_code_2&display=block" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=content_copy,share,menu,visibility_off,flag,qr_code_2,expand_more,expand_less&display=block" rel="stylesheet">
   <link rel="stylesheet" href="static/css/common/base.css">
   <link rel="stylesheet" href="static/css/pages/page-tree.css">
 </head>
@@ -17,12 +17,13 @@
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <header class="header">
-    <a class="logo" id="logo" href="admin.html" title="管理后台">
+    <div class="logo" id="logo">
       <img class="logo-icon" src="https://fileassets.us.ci/file/christmas/trees/tree-forest.webp" alt="" aria-hidden="true">
       <span>独属于你的圣诞树</span>
-    </a>
+    </div>
     <div class="header-actions">
       <button class="btn-link" id="btn-manage" type="button" hidden>管理</button>
+      <a class="btn-link" id="btn-exit" href="https://christmas-message.ykdx.us.ci">退出</a>
     </div>
   </header>
 
@@ -31,15 +32,17 @@
     <p class="subtitle" id="tree-subtitle">写下想说的话，把这份祝福轻轻挂在树上。</p>
 
     <div class="tree-layout">
-      <div class="tree-stage" id="tree-stage">
-        <img class="tree-scene" id="tree-scene" alt="" aria-hidden="true" hidden>
-        <div class="tree-frame" id="tree-frame">
-          <img class="tree" id="tree-img" src="https://fileassets.us.ci/file/christmas/trees/tree-forest.webp" alt="圣诞树" width="512" height="800">
-          <img class="tree-topper" id="tree-topper" src="https://fileassets.us.ci/file/christmas/toppers/topper-star.webp" alt="" aria-hidden="true">
-          <div class="ornament-layer" id="ornament-layer" aria-hidden="true"></div>
-          <div class="slot-layer" id="slot-layer" aria-hidden="true"></div>
-          <div class="ghost" id="ghost" aria-hidden="true"></div>
+      <div class="tree-column">
+        <div class="tree-stage" id="tree-stage">
+          <img class="tree-scene" id="tree-scene" alt="" aria-hidden="true" hidden>
+          <div class="tree-frame" id="tree-frame">
+            <img class="tree" id="tree-img" src="https://fileassets.us.ci/file/christmas/trees/tree-forest.webp" alt="圣诞树" width="512" height="800">
+            <img class="tree-topper" id="tree-topper" src="https://fileassets.us.ci/file/christmas/toppers/topper-star.webp" alt="" aria-hidden="true">
+            <div class="ornament-layer" id="ornament-layer" aria-hidden="true"></div>
+            <div class="ghost" id="ghost" aria-hidden="true"></div>
+          </div>
         </div>
+        <nav class="tree-selector" id="tree-selector" role="tablist" aria-label="选择第几棵圣诞树"></nav>
       </div>
 
       <section class="composer" id="composer" aria-label="挂祝福">
@@ -61,9 +64,10 @@
 
     <p class="owner-hint" id="owner-hint" hidden>你是这棵树的主人，去右上角管理它，或把链接分享给朋友吧。</p>
 
-    <section class="wall" id="wall" aria-label="留言墙">
-      <h2 class="wall-title" id="wall-count">留言墙</h2>
+    <section class="wall" id="wall" aria-label="祝福墙">
+      <h2 class="wall-title" id="wall-count">祝福墙</h2>
       <ul class="wall-list" id="wall-list"></ul>
+      <button class="wall-toggle" id="wall-toggle" type="button" hidden aria-label="展开全部" aria-expanded="false"></button>
     </section>
 
     <section class="share-card" id="share-card" aria-label="分享贺卡">
@@ -79,22 +83,14 @@
           <p class="share-card__text" id="share-text">加载中…</p>
           <button class="share-card__btn" id="btn-copy-text" type="button">复制文案</button>
         </div>
+        <div class="share-card__qr">
+          <div class="share-card__qr-code" id="qr-code" aria-label="二维码"></div>
+          <p class="share-card__qr-hint">微信扫码直接打开，把祝福挂上来</p>
+        </div>
       </div>
     </section>
 
   </main>
-
-  <div class="qr-fab" id="qr-fab">
-    <button class="qr-fab__toggle" id="btn-qr-toggle" type="button" aria-label="二维码" aria-expanded="false">
-      <span class="icon" aria-hidden="true">qr_code_2</span>
-    </button>
-    <div class="qr-panel" id="qr-panel" hidden>
-      <button class="qr-panel__close" id="btn-qr-close" type="button" aria-label="关闭">✕</button>
-      <p class="qr-panel__title">扫码打开这棵树</p>
-      <div class="qr-panel__code" id="qr-code" aria-label="二维码"></div>
-      <p class="qr-panel__hint">微信扫码直接打开，把祝福挂上来</p>
-    </div>
-  </div>
 
   <div class="owner-panel" id="owner-panel" hidden>
     <div class="owner-panel__backdrop" id="owner-panel-backdrop"></div>
