@@ -1,7 +1,7 @@
 /**
  * 圣诞树接口：暗号查询
  * POST /api/lookup
- * 入参：secret_code，返回对应 slug
+ * 入参：secret_code，返回对应 slug 与 owner_token（进入创建者管理面板）
  * 安全：按 IP 哈希限流，防止暗号暴力枚举
  */
 
@@ -74,11 +74,11 @@ export async function onRequestPost({ request, env }) {
     }
 
     const tree = await env.DB.prepare(
-        "SELECT slug FROM trees WHERE secret_code = ?1"
+        "SELECT slug, owner_token FROM trees WHERE secret_code = ?1"
     ).bind(code).first();
     if (!tree) {
         return json({ ok: false, error: "暗号不存在" }, 404);
     }
 
-    return json({ ok: true, data: { slug: tree.slug } });
+    return json({ ok: true, data: { slug: tree.slug, owner_token: tree.owner_token } });
 }

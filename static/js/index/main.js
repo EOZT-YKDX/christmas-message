@@ -154,6 +154,11 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ secret_code: code })
       });
+      // 暗号即创建者管理凭证：写入 owner_token，进入自己的圣诞树管理面板
+      try {
+        localStorage.setItem("owner_token:" + data.slug, data.owner_token);
+        localStorage.setItem("secret_code:" + data.slug, code.toUpperCase());
+      } catch (e) {}
       location.href = "tree.html?slug=" + encodeURIComponent(data.slug);
     } catch (err) {
       toast(err.message || "暗号不存在");

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_back,close,arrow_forward,chevron_left,chevron_right&display=block" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_back,close,arrow_forward,chevron_left,chevron_right,lock,lock_open&display=block" rel="stylesheet">
   <link rel="stylesheet" href="static/css/common/base.css">
   <link rel="stylesheet" href="static/css/pages/create.css">
 </head>
@@ -32,13 +32,14 @@
     </div>
 
     <div class="create-progress">
-      <div class="create-progress__bar" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-label="创建进度">
+      <div class="create-progress__bar" id="progress-bar" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-label="创建进度">
         <span class="create-progress__seg is-active"></span>
         <span class="create-progress__seg"></span>
         <span class="create-progress__seg"></span>
         <span class="create-progress__seg"></span>
+        <span class="create-progress__seg"></span>
       </div>
-      <span class="create-progress__count" id="progress-count">1 / 4</span>
+      <span class="create-progress__count" id="progress-count">1 / 5</span>
     </div>
   </header>
 
@@ -143,6 +144,29 @@
         <div class="tree-pick__strip-wrap">
           <div class="tree-pick__strip" id="background-strip" role="radiogroup" aria-label="背景缩略图"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- 第 5 步：谁能看 -->
+    <section class="create-step create-step--privacy" id="step-5" data-step="5" hidden aria-label="第五步：谁能看">
+      <h2 class="create-step__title">谁能看你的祝福？</h2>
+      <p class="create-step__subtitle">朋友挂上祝福后，决定它们对谁可见。</p>
+
+      <div class="privacy-pick" role="radiogroup" aria-label="选择谁能看">
+        <button class="privacy-option is-selected" id="privacy-public" type="button" role="radio" aria-checked="true">
+          <span class="privacy-option__icon icon" aria-hidden="true">lock_open</span>
+          <span class="privacy-option__body">
+            <strong class="privacy-option__title">公开可见</strong>
+            <span class="privacy-option__desc">开启“让其他人可见”，访客打开链接就能看到所有祝福。</span>
+          </span>
+        </button>
+        <button class="privacy-option" id="privacy-private" type="button" role="radio" aria-checked="false">
+          <span class="privacy-option__icon icon" aria-hidden="true">lock</span>
+          <span class="privacy-option__body">
+            <strong class="privacy-option__title">仅自己可见</strong>
+            <span class="privacy-option__desc">祝福只有你自己能看到，朋友挂上后也保持私密。</span>
+          </span>
+        </button>
       </div>
     </section>
   </main>

@@ -2,7 +2,7 @@
   "use strict";
 
   var MAX_NAME = 30;
-  var STEP_TOTAL = 4;
+  var STEP_TOTAL = 5;
 
   // ---------- 工具：本地 / 线上环境判断 ----------
   function isLocalEnv() {
@@ -75,7 +75,8 @@
     ownerName: "",        // 第 1 步：树名（也会作为创建者昵称提交）
     treeStyle: "classic", // 第 2 步：树型 id（默认与首页一致的经典/默认树）
     selectedTopper: "star", // 第 3 步：树顶装饰 key
-    selectedBackground: "snow-village" // 第 4 步：场景背景 key
+    selectedBackground: "snow-village", // 第 4 步：场景背景 key
+    privacy: "public" // 第 5 步：谁能看（public=公开可见 / private=仅自己可见）
   };
 
   // ---------- DOM ----------
@@ -84,9 +85,12 @@
     close: document.getElementById("btn-close"),
     next: document.getElementById("btn-next"),
     nextLabel: document.getElementById("btn-next-label"),
+    progressBar: document.getElementById("progress-bar"),
     progressCount: document.getElementById("progress-count"),
     segments: Array.prototype.slice.call(document.querySelectorAll(".create-progress__seg")),
     steps: Array.prototype.slice.call(document.querySelectorAll(".create-step")),
+    privacyPublic: document.getElementById("privacy-public"),
+    privacyPrivate: document.getElementById("privacy-private"),
     nameInput: document.getElementById("owner-name"),
     nameCount: document.getElementById("owner-count"),
     snow: document.getElementById("create-snow"),
@@ -97,9 +101,14 @@
 
   function updateProgress() {
     els.progressCount.textContent = state.currentStep + " / " + STEP_TOTAL;
+    // 进度条分段随当前步骤累积高亮：第 1~N 段点亮，直观反映前进进度
     els.segments.forEach(function (seg, i) {
-      seg.classList.toggle("is-active", i === state.currentStep - 1);
+      seg.classList.toggle("is-active", i < state.currentStep);
     });
+    if (els.progressBar) {
+      els.progressBar.setAttribute("aria-valuemax", String(STEP_TOTAL));
+      els.progressBar.setAttribute("aria-valuenow", String(state.currentStep));
+    }
   }
 
   function updateNext() {
@@ -167,6 +176,8 @@
       showStep(3);
     } else if (state.currentStep === 3) {
       showStep(4);
+    } else if (state.currentStep === 4) {
+      showStep(5);
     } else {
       submitCreate();
     }
@@ -578,6 +589,28 @@
     selectBackground(BACKGROUND_OPTIONS[(getBackgroundIndex() + 1) % BACKGROUND_OPTIONS.length].key);
   });
 
+  // ---------- 第 5 步：谁能看 ----------
+  function updatePrivacyView() {
+    var isPublic = state.privacy === "public";
+    els.privacyPublic.classList.toggle("is-selected", isPublic);
+    els.privacyPublic.setAttribute("aria-checked", String(isPublic));
+    els.privacyPrivate.classList.toggle("is-selected", !isPublic);
+    els.privacyPrivate.setAttribute("aria-checked", String(!isPublic));
+  }
+
+  function selectPrivacy(mode) {
+    state.privacy = mode;
+    updatePrivacyView();
+  }
+
+  els.privacyPublic.addEventListener("click", function () {
+    selectPrivacy("public");
+  });
+
+  els.privacyPrivate.addEventListener("click", function () {
+    selectPrivacy("private");
+  });
+
   // ---------- 提交创建 ----------
   function setLoading(on) {
     els.next.disabled = on;
@@ -601,7 +634,8 @@
           owner_name: state.ownerName,
           tree_type: getTreeOption(state.treeStyle).treeType,
           topper_type: state.selectedTopper,
-          background_type: state.selectedBackground
+          background_type: state.selectedBackground,
+          hide_messages: state.privacy === "private"
         })
       });
       // owner_token / secret_code 仅写入 localStorage，不打印、不落日志
@@ -624,6 +658,7 @@
   renderTreeStrip();
   renderBackgroundStrip();
   updateTreeView();
+  updatePrivacyView();
   // 后台预加载全部全屏背景图（不阻塞交互，进入第 4 步时通常已就绪）
   preloadAllBackgrounds();
 })();

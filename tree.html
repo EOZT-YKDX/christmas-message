@@ -86,6 +86,7 @@
         <div class="share-card__qr">
           <div class="share-card__qr-code" id="qr-code" aria-label="二维码"></div>
           <p class="share-card__qr-hint">微信扫码直接打开，把祝福挂上来</p>
+          <button class="share-card__btn share-card__download" id="btn-download-card" type="button">下载贺卡</button>
         </div>
       </div>
     </section>
@@ -120,6 +121,12 @@
 
           <label class="field" for="owner-bg-type">场景背景</label>
           <select class="input" id="owner-bg-type"></select>
+
+          <label class="field" for="owner-privacy">谁能看</label>
+          <select class="input" id="owner-privacy">
+            <option value="0">公开可见（访客能看到祝福）</option>
+            <option value="1">仅自己可见（祝福只对树主可见）</option>
+          </select>
 
           <button class="btn-primary" id="owner-save" type="button">保存修改</button>
         </section>

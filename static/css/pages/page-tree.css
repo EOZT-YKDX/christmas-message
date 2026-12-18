@@ -766,12 +766,11 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
 }
 
 .share-card__link,
 .share-card__text {
-  flex: 1 1 100%;
+  flex: 1 1 0;
   min-width: 0;
   background: #eef1ec;
   border-radius: 10px;
@@ -844,4 +843,16 @@
   color: var(--ink-muted);
   line-height: 1.4;
   text-align: center;
+}
+
+.share-card__download {
+  width: 100%;
+  height: 44px;
+  font-size: 15px;
+  margin-top: 4px;
+  background: linear-gradient(135deg, #c74449, #a3242a);
+}
+
+.share-card__download:hover {
+  background: linear-gradient(135deg, #b63b41, #8f2f33);
 }

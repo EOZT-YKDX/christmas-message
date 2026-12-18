@@ -72,7 +72,7 @@
 .create-progress__bar {
   display: flex;
   gap: 6px;
-  width: 92px;
+  width: 108px;
 }
 
 .create-progress__seg {
@@ -496,6 +496,70 @@
 /* 最后一步隐藏箭头，只保留文字 */
 .create-next.is-final .icon {
   display: none;
+}
+
+/* ---------- 第 5 步：谁能看 ---------- */
+.create-step--privacy {
+  width: min(92%, 480px);
+}
+
+.privacy-pick {
+  width: 100%;
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.privacy-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 16px 18px;
+  text-align: left;
+  background: rgba(16, 30, 22, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  color: #ffffff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.privacy-option:hover {
+  background: rgba(16, 30, 22, 0.66);
+}
+
+.privacy-option.is-selected {
+  border-color: #e5b94c;
+  background: rgba(229, 185, 76, 0.14);
+  box-shadow: 0 0 0 2px rgba(229, 185, 76, 0.22), 0 0 16px rgba(229, 185, 76, 0.3);
+}
+
+.privacy-option__icon {
+  flex: 0 0 auto;
+  font-size: 26px;
+  line-height: 1.3;
+  color: #e5b94c;
+}
+
+.privacy-option__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.privacy-option__title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.privacy-option__desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.68);
 }
 
 /* 尊重减少动态偏好 */

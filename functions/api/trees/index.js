@@ -2,7 +2,7 @@
  * 圣诞树接口：创建
  * POST /api/trees
  * 入参：title（树标题）、owner_name（创建者昵称）
- * 产出：id、slug、secret_code（6 位大写字母数字）、owner_token、share_path
+ * 产出：id、slug、secret_code（5 位大写字母数字）、owner_token、share_path
  */
 
 function json(data, status) {
@@ -77,6 +77,8 @@ export async function onRequestPost({ request, env }) {
     const topperType = TOPPER_TYPES.has(sanitizeText(body.topper_type)) ? sanitizeText(body.topper_type) : "star";
     // 场景背景默认空（无背景），非法值回退为空，保证历史树外观不变
     const backgroundType = BACKGROUND_TYPES.has(sanitizeText(body.background_type)) ? sanitizeText(body.background_type) : "";
+    // 谁能看：hide_messages=1 表示祝福仅树主可见（仅自己），否则公开可见
+    const hideMessages = body.hide_messages ? 1 : 0;
 
     if (!title || title.length > 100) {
         return json({ ok: false, error: "标题不能为空且不超过 100 字" }, 400);
@@ -90,7 +92,7 @@ export async function onRequestPost({ request, env }) {
     let secretCode = "";
     for (let attempt = 0; attempt < 8; attempt++) {
         slug = randomString(8, SLUG_ALPHABET);
-        secretCode = randomString(6, SECRET_ALPHABET);
+        secretCode = randomString(5, SECRET_ALPHABET);
         const dup = await env.DB.prepare(
             "SELECT 1 FROM trees WHERE slug = ?1 OR secret_code = ?2 LIMIT 1"
         ).bind(slug, secretCode).first();
@@ -103,12 +105,12 @@ export async function onRequestPost({ request, env }) {
     const ownerToken = randomHex(32);
 
     const info = await env.DB.prepare(
-        "INSERT INTO trees (slug, title, owner_name, secret_code, owner_token, tree_type, topper_type, background_type) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)"
-    ).bind(slug, title, ownerName, secretCode, ownerToken, treeType, topperType, backgroundType).run();
+        "INSERT INTO trees (slug, title, owner_name, secret_code, owner_token, tree_type, topper_type, background_type, hide_messages) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)"
+    ).bind(slug, title, ownerName, secretCode, ownerToken, treeType, topperType, backgroundType, hideMessages).run();
 
     const id = Number(info.meta.last_row_id);
     const tree = await env.DB.prepare(
-        "SELECT id, slug, title, owner_name, secret_code, owner_token, tree_type, topper_type, background_type, created_at, updated_at FROM trees WHERE id = ?1"
+        "SELECT id, slug, title, owner_name, secret_code, owner_token, tree_type, topper_type, background_type, hide_messages, created_at, updated_at FROM trees WHERE id = ?1"
     ).bind(id).first();
 
     return json({

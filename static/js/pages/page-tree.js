@@ -69,12 +69,14 @@
   const ownerTreeType = $("owner-tree-type");
   const ownerTopperType = $("owner-topper-type");
   const ownerBgType = $("owner-bg-type");
+  const ownerPrivacy = $("owner-privacy");
   const ownerSaveBtn = $("owner-save");
   const shareTitle = $("share-title");
   const shareLink = $("share-link");
   const shareText = $("share-text");
   const btnCopyLink = $("btn-copy-link");
   const btnCopyText = $("btn-copy-text");
+  const btnDownloadCard = $("btn-download-card");
   const qrCode = $("qr-code");
 
   // ---------- 状态 ----------
@@ -217,6 +219,232 @@
       });
     } catch (e) {
       qrCode.textContent = "二维码生成失败";
+    }
+  }
+
+  // ---------- 贺卡下载 ----------
+  const CARD_FONT = '"PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif';
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawCardSnow(ctx, W, H) {
+    let seed = 20241225;
+    function rand() {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    }
+    for (let i = 0; i < 70; i += 1) {
+      const x = rand() * W;
+      const y = rand() * H;
+      const r = 1 + rand() * 2.6;
+      ctx.fillStyle = "rgba(255,255,255," + (0.2 + rand() * 0.45).toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawCardStar(ctx, cx, cy, r) {
+    ctx.save();
+    ctx.fillStyle = "#ffd84d";
+    ctx.strokeStyle = "#e0a92e";
+    ctx.lineWidth = 3;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (let i = 0; i < 10; i += 1) {
+      const rad = i % 2 === 0 ? r : r * 0.45;
+      const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+      const x = cx + Math.cos(ang) * rad;
+      const y = cy + Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCardTree(ctx, cx) {
+    // 树干
+    ctx.fillStyle = "#6b4423";
+    ctx.fillRect(cx - 20, 498, 40, 66);
+
+    // 雪地
+    ctx.fillStyle = "#eef4f0";
+    ctx.beginPath();
+    ctx.ellipse(cx, 572, 252, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 三层树冠
+    const layers = [
+      { apexY: 318, baseY: 566, halfW: 224, color: "#1f6b39" },
+      { apexY: 238, baseY: 474, halfW: 172, color: "#2a8a4a" },
+      { apexY: 150, baseY: 378, halfW: 122, color: "#39a95c" }
+    ];
+    for (let i = 0; i < layers.length; i += 1) {
+      const l = layers[i];
+      ctx.fillStyle = l.color;
+      ctx.beginPath();
+      ctx.moveTo(cx, l.apexY);
+      ctx.lineTo(cx - l.halfW, l.baseY);
+      ctx.lineTo(cx + l.halfW, l.baseY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 装饰球
+    const orns = [
+      { x: 0, y: 195, c: "#e8482f", r: 8 },
+      { x: -26, y: 220, c: "#f2c94c", r: 7 },
+      { x: 28, y: 206, c: "#3fa9f5", r: 7 },
+      { x: -55, y: 285, c: "#f2c94c", r: 8 },
+      { x: 55, y: 295, c: "#e8482f", r: 8 },
+      { x: 0, y: 330, c: "#3fa9f5", r: 8 },
+      { x: -90, y: 380, c: "#e8482f", r: 9 },
+      { x: 90, y: 400, c: "#f2c94c", r: 9 },
+      { x: 0, y: 440, c: "#3fa9f5", r: 8 },
+      { x: -46, y: 480, c: "#ffffff", r: 8 },
+      { x: 50, y: 470, c: "#e8482f", r: 8 },
+      { x: -110, y: 520, c: "#f2c94c", r: 8 },
+      { x: 110, y: 535, c: "#e8482f", r: 8 },
+      { x: 0, y: 525, c: "#ffffff", r: 7 }
+    ];
+    for (let i = 0; i < orns.length; i += 1) {
+      const o = orns[i];
+      ctx.fillStyle = o.c;
+      ctx.beginPath();
+      ctx.arc(cx + o.x, o.y, o.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 树顶星
+    drawCardStar(ctx, cx, 132, 26);
+  }
+
+  function buildShareCard() {
+    const W = 640;
+    const H = 920;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const url = getShareUrl();
+    const title = ((treeData && treeData.title) || "圣诞树").trim() || "圣诞树";
+
+    // 背景
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#7c1f24");
+    bg.addColorStop(0.5, "#a3242a");
+    bg.addColorStop(1, "#5c1418");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    drawCardSnow(ctx, W, H);
+
+    // 顶部文字
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#f6d7a1";
+    ctx.font = "600 22px " + CARD_FONT;
+    ctx.fillText("🎄 Merry Christmas 🎄", W / 2, 62);
+
+    const displayTitle = title.length > 16 ? title.slice(0, 16) + "…" : title;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 34px " + CARD_FONT;
+    ctx.fillText(displayTitle + " 的圣诞树", W / 2, 112);
+
+    // 圣诞树
+    drawCardTree(ctx, W / 2);
+
+    // 二维码
+    let qrCanvas = null;
+    try {
+      const qr = qrcode(0, "M");
+      qr.addData(url);
+      qr.make();
+      const count = qr.getModuleCount();
+      const cell = 5;
+      qrCanvas = document.createElement("canvas");
+      qrCanvas.width = count * cell;
+      qrCanvas.height = count * cell;
+      qr.renderTo2dContext(qrCanvas.getContext("2d"), cell);
+    } catch (e) {
+      qrCanvas = null;
+    }
+
+    // 底部白色卡片
+    const cardX = 110;
+    const cardY = 640;
+    const cardW = 420;
+    const cardH = 256;
+    ctx.fillStyle = "#ffffff";
+    roundRectPath(ctx, cardX, cardY, cardW, cardH, 20);
+    ctx.fill();
+
+    const qrDraw = 148;
+    const qrX = (W - qrDraw) / 2;
+    const qrY = cardY + 24;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(qrX - 8, qrY - 8, qrDraw + 16, qrDraw + 16);
+    if (qrCanvas) {
+      ctx.drawImage(qrCanvas, qrX, qrY, qrDraw, qrDraw);
+    }
+
+    ctx.fillStyle = "#c74449";
+    ctx.font = "700 22px " + CARD_FONT;
+    ctx.fillText("长按识别二维码，来挂祝福", W / 2, qrY + qrDraw + 38);
+
+    ctx.fillStyle = "#9a9a9a";
+    ctx.font = "400 15px " + CARD_FONT;
+    const shortUrl = url.length > 46 ? url.slice(0, 46) + "…" : url;
+    ctx.fillText(shortUrl, W / 2, qrY + qrDraw + 68);
+
+    return canvas;
+  }
+
+  function downloadCard() {
+    let canvas;
+    try {
+      canvas = buildShareCard();
+    } catch (e) {
+      toast("贺卡生成失败，请重试");
+      return;
+    }
+    const name = (((treeData && treeData.title) || "圣诞树").trim() || "圣诞树") + "的圣诞贺卡";
+    if (canvas.toBlob) {
+      canvas.toBlob(function (blob) {
+        if (!blob) {
+          toast("贺卡生成失败，请重试");
+          return;
+        }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name + ".png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () {
+          URL.revokeObjectURL(a.href);
+        }, 1500);
+        toast("贺卡已下载");
+      }, "image/png");
+    } else {
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = name + ".png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast("贺卡已下载");
     }
   }
 
@@ -723,7 +951,8 @@
           title: title,
           tree_type: ownerTreeType.value || treeData.tree_type,
           topper_type: ownerTopperType.value || treeData.topper_type,
-          background_type: ownerBgType.value
+          background_type: ownerBgType.value,
+          hide_messages: ownerPrivacy.value === "1"
         })
       });
       treeData = updated;
@@ -748,6 +977,7 @@
     ownerTreeType.value = treeData.tree_type || "";
     ownerTopperType.value = treeData.topper_type || "";
     ownerBgType.value = treeData.background_type || "";
+    ownerPrivacy.value = treeData.hide_messages ? "1" : "0";
     renderOwnerOrnaments();
     ownerPanel.hidden = false;
     document.body.style.overflow = "hidden";
@@ -802,6 +1032,7 @@
     btnCopyText.addEventListener("click", function () {
       doCopy(buildShareText(getShareUrl()), "文案已复制");
     });
+    btnDownloadCard.addEventListener("click", downloadCard);
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         if (!ownerPanel.hidden) closeOwnerPanel();
