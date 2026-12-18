@@ -1,4 +1,6 @@
 :root {
+  /* 固定暗色配色，避免移动端系统暗色模式改变表单控件/滚动条等默认外观 */
+  color-scheme: dark;
   --bg-1: #0b2522;
   --bg-2: #0e2925;
   --text: #f5f8f4;
@@ -93,6 +95,9 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
+  background: rgba(8, 24, 21, 0.35);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
 }
 
 .logo {
