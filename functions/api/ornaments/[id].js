@@ -12,6 +12,14 @@ function json(data, status) {
     });
 }
 
+function sanitizeText(value) {
+    return String(value == null ? "" : value)
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+        .replace(/<[a-zA-Z/!][^>]*>/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
 // 校验调用者身份：管理员密钥或树所有者令牌，二者满足其一即可
 async function resolveAuth(env, request, ornamentId) {
     const ownerToken = String(request.headers.get("X-Owner-Token") || "");
@@ -62,6 +70,21 @@ export async function onRequestPatch({ request, env, params }) {
         return json({ ok: false, error: "status 仅支持 visible / hidden" }, 400);
     }
 
+    const sets = ["status = ?1"];
+    const values = [status];
+    const data = { id, status };
+
+    // 可选昵称更新：恢复时若同名已被占用，可加「(恢复)」后缀
+    if (body.nickname != null) {
+        const nickname = sanitizeText(body.nickname);
+        if (!nickname || nickname.length > 20) {
+            return json({ ok: false, error: "昵称需 1-20 字" }, 400);
+        }
+        sets.push("nickname = ?" + (values.length + 1));
+        values.push(nickname);
+        data.nickname = nickname;
+    }
+
     // 可选坐标更新：恢复隐藏挂件时若原位置已被占用，可同时迁移到新空位
     if (body.x_percent != null || body.y_percent != null) {
         const x = Number(body.x_percent);
@@ -69,17 +92,20 @@ export async function onRequestPatch({ request, env, params }) {
         if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) {
             return json({ ok: false, error: "x_percent / y_percent 需为 0-100 的数字" }, 400);
         }
-        await env.DB.prepare(
-            "UPDATE ornaments SET status = ?1, x_percent = ?2, y_percent = ?3 WHERE id = ?4"
-        ).bind(status, x, y, id).run();
-        return json({ ok: true, data: { id, status, x_percent: x, y_percent: y } });
+        sets.push("x_percent = ?" + (values.length + 1));
+        values.push(x);
+        sets.push("y_percent = ?" + (values.length + 1));
+        values.push(y);
+        data.x_percent = x;
+        data.y_percent = y;
     }
 
+    values.push(id);
     await env.DB.prepare(
-        "UPDATE ornaments SET status = ?1 WHERE id = ?2"
-    ).bind(status, id).run();
+        "UPDATE ornaments SET " + sets.join(", ") + " WHERE id = ?" + values.length
+    ).bind(...values).run();
 
-    return json({ ok: true, data: { id, status } });
+    return json({ ok: true, data });
 }
 
 export async function onRequestDelete({ request, env, params }) {

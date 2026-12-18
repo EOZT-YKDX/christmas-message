@@ -1087,20 +1087,34 @@
     btn.disabled = true;
     try {
       const patch = { status: next };
-      // 恢复隐藏挂件时，若原位置已被新的可见挂件占用，则迁移到不重叠的空位
-      if (next === "visible" && anyOverlap(
-        { x: o.x_percent, y: o.y_percent },
-        ornaments.map(function (v) { return { x: v.x_percent, y: v.y_percent }; })
-      )) {
-        const free = findFreePositionAmong(o.x_percent, o.y_percent, ornaments);
-        patch.x_percent = free.x;
-        patch.y_percent = free.y;
+      if (next === "visible") {
+        // 同名已被占用时，恢复后加「(恢复)」后缀
+        if (ornaments.some(function (v) { return v.nickname === o.nickname; })) {
+          const suffix = "(恢复)";
+          let base = o.nickname;
+          if (base.length + suffix.length > 20) {
+            base = base.slice(0, 20 - suffix.length);
+          }
+          patch.nickname = base + suffix;
+        }
+        // 原位置已被新的可见挂件占用时，迁移到不重叠的空位
+        if (anyOverlap(
+          { x: o.x_percent, y: o.y_percent },
+          ornaments.map(function (v) { return { x: v.x_percent, y: v.y_percent }; })
+        )) {
+          const free = findFreePositionAmong(o.x_percent, o.y_percent, ornaments);
+          patch.x_percent = free.x;
+          patch.y_percent = free.y;
+        }
       }
       await api("/api/ornaments/" + o.id, {
         method: "PATCH",
         headers: ownerHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(patch)
       });
+      if (patch.nickname != null) {
+        o.nickname = patch.nickname;
+      }
       if (patch.x_percent != null) {
         o.x_percent = patch.x_percent;
         o.y_percent = patch.y_percent;
