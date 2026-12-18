@@ -385,4 +385,23 @@
       closeModal("modal-login");
     }
   });
+
+  // 页脚本地时间：每秒刷新一次，补零保证等宽对齐
+  (function startFooterClock() {
+    var el = document.getElementById("footer-time");
+    if (!el) return;
+
+    function pad(value) {
+      return value < 10 ? "0" + value : String(value);
+    }
+
+    function tick() {
+      var now = new Date();
+      el.textContent =
+        pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  })();
 })();
