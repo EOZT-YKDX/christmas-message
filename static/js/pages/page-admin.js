@@ -78,7 +78,7 @@
 
   function logout() {
     adminKey = "";
-    try { sessionStorage.removeItem("admin_key"); } catch (e) {}
+    try { localStorage.removeItem("admin_key"); } catch (e) {}
     showLogin();
   }
 
@@ -94,7 +94,7 @@
     adminKey = k;
     try {
       await api("/api/admin/trees");
-      try { sessionStorage.setItem("admin_key", k); } catch (e) {}
+      try { localStorage.setItem("admin_key", k); } catch (e) {}
       showConsole();
       loadTrees();
     } catch (err) {
@@ -369,7 +369,7 @@
   // ---------- 启动 ----------
   (function init() {
     let saved = "";
-    try { saved = sessionStorage.getItem("admin_key") || ""; } catch (e) {}
+    try { saved = localStorage.getItem("admin_key") || ""; } catch (e) {}
     if (saved) {
       adminKey = saved;
       showConsole();
