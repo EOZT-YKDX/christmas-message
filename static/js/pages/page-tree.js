@@ -566,6 +566,17 @@
     });
   }
 
+  function formatWallTime(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    const hh = String(d.getHours()).padStart(2, "0");
+    const min = String(d.getMinutes()).padStart(2, "0");
+    return mm + "-" + dd + " " + hh + ":" + min;
+  }
+
   function renderWall() {
     wallCount.textContent = "祝福墙 · " + ornaments.length + " 条祝福";
     clearEl(wallList);
@@ -612,8 +623,13 @@
       name.className = "wall-name";
       name.textContent = o.nickname;
 
+      const time = document.createElement("span");
+      time.className = "wall-time";
+      time.textContent = formatWallTime(o.created_at);
+
       li.appendChild(icon);
       li.appendChild(name);
+      li.appendChild(time);
       wallList.appendChild(li);
     });
 
