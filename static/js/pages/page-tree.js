@@ -291,14 +291,6 @@
       }
     });
 
-    // 场景背景（background-image）同样临时替换为同源代理
-    const scene = $("tree-scene");
-    const sceneBg = scene && scene.dataset.bgUrl;
-    const sceneProxyUrl = sceneBg && sceneBg.indexOf(CDN_PREFIX) === 0 ? proxyImageUrl(sceneBg) : null;
-    if (scene && sceneProxyUrl) {
-      scene.style.backgroundImage = 'url("' + sceneProxyUrl + '")';
-    }
-
     const restore = function () {
       imgs.forEach(function (img) {
         const original = img.dataset.originalSrc;
@@ -307,26 +299,10 @@
           delete img.dataset.originalSrc;
         }
       });
-      if (scene && scene.dataset.bgUrl) {
-        scene.style.backgroundImage = 'url("' + scene.dataset.bgUrl + '")';
-      }
     };
 
     // 2. 截取圣诞树画面，再在正下方拼接对应的二维码
     waitImagesLoaded(imgs)
-      .then(function () {
-        // 预加载背景图，确保 html2canvas 渲染时资源已就绪
-        return new Promise(function (resolve) {
-          if (!sceneProxyUrl) {
-            resolve();
-            return;
-          }
-          const probe = new Image();
-          probe.onload = function () { resolve(); };
-          probe.onerror = function () { resolve(); };
-          probe.src = sceneProxyUrl;
-        });
-      })
       .then(function () {
         return html2canvas(stage, {
           scale: 2,
@@ -805,21 +781,45 @@
 
   // ---------- 树型 / 树顶饰 / 背景 ----------
   function applyTreeVisual(treeType, topperType, backgroundType) {
-    if (!CHRISTMAS) return;
-    $("tree-img").src = CHRISTMAS.treeSrc(treeType || "forest");
-    $("tree-topper").src = CHRISTMAS.topperSrc(topperType || "star");
+    // 统一渲染树与树顶饰：字段解析与兜底逻辑由 TREE_CONFIG / TREE_RENDERER 统一处理
+    window.TREE_RENDERER.applyVisual({
+      treeImg: $("tree-img"),
+      topperImg: $("tree-topper"),
+      treeType: treeType,
+      topperType: topperType
+    });
+    applyBackground(backgroundType);
+  }
 
+  // ---------- 全屏背景预加载与淡入 ----------
+  function applyBackground(backgroundType) {
+    const CONFIG = window.TREE_CONFIG;
+    const CHRISTMAS = window.CHRISTMAS;
     const scene = $("tree-scene");
-    if (backgroundType && CHRISTMAS.backgroundSrc) {
-      const url = CHRISTMAS.backgroundSrc(backgroundType);
-      scene.dataset.bgUrl = url;
-      scene.style.backgroundImage = 'url("' + url + '")';
-      scene.hidden = false;
-    } else {
-      scene.hidden = true;
+    if (!CONFIG || !CHRISTMAS || !scene) return;
+
+    const type = CONFIG.resolveBackgroundType(backgroundType);
+    if (!type) {
+      scene.classList.remove("is-visible");
       scene.style.backgroundImage = "";
       delete scene.dataset.bgUrl;
+      return;
     }
+
+    const url = CHRISTMAS.backgroundSrc(type);
+    if (scene.dataset.bgUrl === url) return;
+
+    const probe = new Image();
+    probe.onload = function () {
+      scene.dataset.bgUrl = url;
+      scene.style.backgroundImage = 'url("' + url + '")';
+      scene.classList.add("is-visible");
+    };
+    probe.onerror = function () {
+      scene.classList.remove("is-visible");
+      delete scene.dataset.bgUrl;
+    };
+    probe.src = url;
   }
 
   // ---------- 数据加载 ----------

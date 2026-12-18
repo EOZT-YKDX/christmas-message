@@ -71,7 +71,9 @@
           </button>
 
           <div class="tree-pick__stage">
-            <img class="tree-pick__img" id="tree-preview-img" alt="圣诞树预览" draggable="false">
+            <div class="tree-pick__frame">
+              <img class="tree-pick__img" id="tree-preview-img" alt="圣诞树预览" draggable="false">
+            </div>
           </div>
 
           <button class="tree-pick__arrow tree-pick__arrow--next" id="tree-next" type="button" aria-label="下一棵圣诞树">
@@ -101,8 +103,10 @@
           </button>
 
           <div class="tree-pick__stage tree-pick__stage--combo">
-            <img class="tree-pick__img" id="topper-tree-img" alt="圣诞树预览" draggable="false">
-            <img class="tree-pick__topper" id="topper-preview-img" alt="" draggable="false">
+            <div class="tree-pick__frame">
+              <img class="tree-pick__img" id="topper-tree-img" alt="圣诞树预览" draggable="false">
+              <img class="tree-pick__topper" id="topper-preview-img" alt="" draggable="false">
+            </div>
           </div>
 
           <button class="tree-pick__arrow tree-pick__arrow--next" id="topper-next" type="button" aria-label="下一个树顶装饰">
@@ -132,8 +136,10 @@
           </button>
 
           <div class="tree-pick__stage tree-pick__stage--combo">
-            <img class="tree-pick__img" id="background-tree-img" alt="圣诞树预览" draggable="false">
-            <img class="tree-pick__topper" id="background-topper-img" alt="" draggable="false">
+            <div class="tree-pick__frame">
+              <img class="tree-pick__img" id="background-tree-img" alt="圣诞树预览" draggable="false">
+              <img class="tree-pick__topper" id="background-topper-img" alt="" draggable="false">
+            </div>
           </div>
 
           <button class="tree-pick__arrow tree-pick__arrow--next" id="background-next" type="button" aria-label="下一个背景">
@@ -205,6 +211,8 @@
   </footer>
 
   <script src="static/js/common/christmas-assets.js"></script>
+  <script src="static/js/common/tree-config.js"></script>
+  <script src="static/js/common/tree-renderer.js"></script>
   <script src="static/js/pages/create.js"></script>
 </body>
 </html>

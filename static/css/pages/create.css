@@ -236,22 +236,32 @@
   position: relative;
 }
 
+/* 树框：与详情页 tree-frame 保持一致的 512:800 竖幅比例，
+   树图与树顶装饰均相对它定位，确保预览与最终展示一致 */
+.tree-pick__frame {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 512 / 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .tree-pick__img {
-  max-height: 100%;
-  max-width: min(320px, 70vw);
-  width: auto;
+  width: 100%;
   height: 100%;
   object-fit: contain;
   pointer-events: none;
   user-select: none;
 }
 
+/* 树顶装饰：定位与尺寸与详情页 .tree-topper 完全一致（树尖正中） */
 .tree-pick__topper {
   position: absolute;
   left: 50%;
-  top: 2%;
-  transform: translateX(-50%);
-  width: clamp(48px, 8vh, 72px);
+  top: 7%;
+  transform: translate(-50%, -50%);
+  width: 20%;
   height: auto;
   z-index: 2;
   pointer-events: none;

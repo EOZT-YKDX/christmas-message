@@ -16,6 +16,9 @@
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
+  <div class="tree-scene" id="tree-scene" aria-hidden="true"></div>
+  <div class="tree-veil" id="tree-veil" aria-hidden="true"></div>
+
   <header class="header">
     <div class="logo" id="logo">
       <img class="logo-icon" src="https://fileassets.us.ci/file/christmas/trees/tree-forest.webp" alt="" aria-hidden="true">
@@ -34,7 +37,6 @@
     <div class="tree-layout">
       <div class="tree-column">
         <div class="tree-stage" id="tree-stage">
-          <div class="tree-scene" id="tree-scene" aria-hidden="true" hidden></div>
           <div class="tree-frame" id="tree-frame">
             <img class="tree" id="tree-img" src="https://fileassets.us.ci/file/christmas/trees/tree-forest.webp" alt="圣诞树" width="512" height="800">
             <img class="tree-topper" id="tree-topper" src="https://fileassets.us.ci/file/christmas/toppers/topper-star.webp" alt="" aria-hidden="true">
@@ -136,6 +138,8 @@
 
   <script src="static/js/common/snow.js"></script>
   <script src="static/js/common/christmas-assets.js"></script>
+  <script src="static/js/common/tree-config.js"></script>
+  <script src="static/js/common/tree-renderer.js"></script>
   <script src="static/js/common/qrcode.js"></script>
   <script src="static/js/vendor/html2canvas.min.js"></script>
   <script src="static/js/pages/page-tree.js"></script>

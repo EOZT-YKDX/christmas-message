@@ -46,30 +46,9 @@
   }
 
   // ---------- 树型配置：16 种圣诞树（第 2 步） ----------
-  // 素材目录暂无 16 张独立树图，先复用默认树图（tree-forest.webp）+ CSS filter 区分颜色，
-  // 待补齐真实素材后，将 filter 替换为各自图片路径（见《需要补充的树素材清单》）。
-  var BASE_TREE_SRC = (window.CHRISTMAS && window.CHRISTMAS.treeSrc)
-    ? window.CHRISTMAS.treeSrc("forest")
-    : "https://fileassets.us.ci/file/christmas/trees/tree-forest.webp";
-
-  var TREE_OPTIONS = [
-    { id: "classic",     name: "经典绿", treeType: "forest",   filter: "none" },
-    { id: "light-green", name: "浅绿",   treeType: "mint",     filter: "brightness(1.18) saturate(0.85)" },
-    { id: "ice-blue",    name: "冰蓝",   treeType: "ice",      filter: "hue-rotate(90deg) saturate(0.85) brightness(1.12)" },
-    { id: "pink",        name: "粉红",   treeType: "rose",     filter: "hue-rotate(180deg) saturate(1.05) brightness(1.1)" },
-    { id: "violet",      name: "紫罗兰", treeType: "lavender", filter: "hue-rotate(145deg) saturate(1) brightness(1)" },
-    { id: "midnight",    name: "午夜蓝", treeType: "midnight", filter: "hue-rotate(95deg) saturate(1) brightness(0.6)" },
-    { id: "snow",        name: "雪白",   treeType: "snow",     filter: "saturate(0) brightness(1.4)" },
-    { id: "rainbow",     name: "彩虹",   treeType: "rainbow",  filter: "saturate(1.9) hue-rotate(-20deg) contrast(1.08) brightness(1.05)" },
-    { id: "peach",       name: "蜜桃",   treeType: "shortcake", filter: "hue-rotate(250deg) saturate(0.9) brightness(1.12)" },
-    { id: "sakura",      name: "樱花",   treeType: "sakura",   filter: "hue-rotate(200deg) saturate(0.8) brightness(1.16)" },
-    { id: "gold",        name: "金色",   treeType: "gold",     filter: "hue-rotate(-70deg) saturate(1.25) brightness(1.05)" },
-    { id: "dark-red",    name: "暗红",   treeType: "velvet",   filter: "hue-rotate(210deg) saturate(1.25) brightness(0.68)" },
-    { id: "aurora",      name: "极光",   treeType: "aurora",   filter: "hue-rotate(70deg) saturate(1.15) brightness(1.05)" },
-    { id: "gray-blue",   name: "灰蓝",   treeType: "nordic",   filter: "hue-rotate(90deg) saturate(0.35) brightness(1.02)" },
-    { id: "cream",       name: "奶油",   treeType: "candy",    filter: "sepia(0.3) saturate(0.55) brightness(1.28)" },
-    { id: "dark-green",  name: "深绿",   treeType: "retro",    filter: "saturate(1.35) brightness(0.6)" }
-  ];
+  // 统一从 TREE_CONFIG 读取树型选项（key = 后端字段值 = 中文名 = 图片路径），
+  // 与详情页共用同一份配置与真实树图，不再使用 CSS filter 近似。
+  var TREE_OPTIONS = (window.TREE_CONFIG && window.TREE_CONFIG.getTrees()) || [];
 
   // ---------- 创建流程状态 ----------
   var state = {
@@ -77,7 +56,7 @@
     ownerName: "",        // 第 1 步：树名（也会作为创建者昵称提交）
     nameTaken: false,     // 第 1 步：名称是否已被占用（实时检测）
     nameChecked: false,   // 第 1 步：名称是否已完成可用性检测（检测通过前禁用下一步）
-    treeStyle: "classic", // 第 2 步：树型 id（默认与首页一致的经典/默认树）
+    treeStyle: "forest", // 第 2 步：树型 key（默认与首页一致的森林/经典树）
     selectedTopper: "star", // 第 3 步：树顶装饰 key
     selectedBackground: "snow-village", // 第 4 步：场景背景 key
     privacy: "public", // 第 5 步：谁能看（public=公开可见 / private=仅自己可见）
@@ -332,16 +311,16 @@
     var idx = getTopperIndex();
     var topper = TOPPER_OPTIONS[idx];
     var tree = getTreeOption(state.treeStyle);
-    var C = window.CHRISTMAS;
-    if (!C || !topper) return;
+    if (!topper || !tree) return;
 
-    // 树层：显示第 2 步选中的圣诞树
-    topperEls.treeImg.src = BASE_TREE_SRC;
-    topperEls.treeImg.style.filter = tree.filter;
+    // 统一渲染树 + 树顶（与详情页共用 TREE_RENDERER，加载真实树图）
+    window.TREE_RENDERER.applyVisual({
+      treeImg: topperEls.treeImg,
+      topperImg: topperEls.previewImg,
+      treeType: state.treeStyle,
+      topperType: topper.key
+    });
     topperEls.treeImg.alt = tree.name;
-
-    // 树顶层：当前选中的树顶装饰
-    topperEls.previewImg.src = C.topperSrc(topper.key);
     topperEls.previewImg.alt = topper.name;
 
     topperEls.index.textContent = topper.name + " · " + (idx + 1) + " / " + TOPPER_OPTIONS.length;
@@ -381,14 +360,14 @@
 
   function getTreeIndex() {
     for (var i = 0; i < TREE_OPTIONS.length; i++) {
-      if (TREE_OPTIONS[i].id === state.treeStyle) return i;
+      if (TREE_OPTIONS[i].key === state.treeStyle) return i;
     }
     return 0;
   }
 
-  function getTreeOption(id) {
+  function getTreeOption(key) {
     for (var i = 0; i < TREE_OPTIONS.length; i++) {
-      if (TREE_OPTIONS[i].id === id) return TREE_OPTIONS[i];
+      if (TREE_OPTIONS[i].key === key) return TREE_OPTIONS[i];
     }
     return TREE_OPTIONS[0];
   }
@@ -398,27 +377,29 @@
   }
 
   function renderTreeStrip() {
+    var C = window.CHRISTMAS;
     treeEls.strip.innerHTML = "";
+    if (!C || !TREE_OPTIONS.length) return;
+
     TREE_OPTIONS.forEach(function (tree) {
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "tree-pick__thumb" + (tree.id === state.treeStyle ? " selected" : "");
+      btn.className = "tree-pick__thumb" + (tree.key === state.treeStyle ? " selected" : "");
       btn.setAttribute("role", "radio");
-      btn.setAttribute("aria-checked", String(tree.id === state.treeStyle));
+      btn.setAttribute("aria-checked", String(tree.key === state.treeStyle));
       btn.setAttribute("aria-label", tree.name);
       btn.title = tree.name;
 
       var img = document.createElement("img");
-      img.src = BASE_TREE_SRC;
+      img.src = C.treeSrc(tree.key);
       img.alt = tree.name;
-      img.style.filter = tree.filter;
       img.loading = "lazy";
       img.decoding = "async";
       img.draggable = false;
       btn.appendChild(img);
 
       btn.addEventListener("click", function () {
-        selectTree(tree.id);
+        selectTree(tree.key);
       });
 
       treeEls.strip.appendChild(btn);
@@ -428,9 +409,13 @@
   function updateTreeView() {
     var idx = getTreeIndex();
     var tree = TREE_OPTIONS[idx];
+    if (!tree) return;
 
-    treeEls.previewImg.src = BASE_TREE_SRC;
-    treeEls.previewImg.style.filter = tree.filter;
+    // 统一渲染树（与详情页共用 TREE_RENDERER，加载真实树图）
+    window.TREE_RENDERER.applyVisual({
+      treeImg: treeEls.previewImg,
+      treeType: state.treeStyle
+    });
     treeEls.previewImg.alt = tree.name;
 
     treeEls.index.textContent = tree.name + " · " + (idx + 1) + " / " + TREE_OPTIONS.length;
@@ -438,14 +423,14 @@
 
     var thumbs = Array.prototype.slice.call(treeEls.strip.querySelectorAll(".tree-pick__thumb"));
     thumbs.forEach(function (th, i) {
-      var sel = TREE_OPTIONS[i].id === state.treeStyle;
+      var sel = TREE_OPTIONS[i].key === state.treeStyle;
       th.classList.toggle("selected", sel);
       th.setAttribute("aria-checked", String(sel));
     });
   }
 
-  function selectTree(id) {
-    state.treeStyle = id;
+  function selectTree(key) {
+    state.treeStyle = key;
     updateTreeView();
     centerThumb();
   }
@@ -477,11 +462,11 @@
   }
 
   treeEls.prev.addEventListener("click", function () {
-    selectTree(TREE_OPTIONS[(getTreeIndex() - 1 + TREE_OPTIONS.length) % TREE_OPTIONS.length].id);
+    selectTree(TREE_OPTIONS[(getTreeIndex() - 1 + TREE_OPTIONS.length) % TREE_OPTIONS.length].key);
   });
 
   treeEls.next.addEventListener("click", function () {
-    selectTree(TREE_OPTIONS[(getTreeIndex() + 1) % TREE_OPTIONS.length].id);
+    selectTree(TREE_OPTIONS[(getTreeIndex() + 1) % TREE_OPTIONS.length].key);
   });
 
   // ---------- 第 4 步：选择背景（复用圣诞树选择交互） ----------
@@ -543,16 +528,16 @@
     var bg = BACKGROUND_OPTIONS[idx];
     var tree = getTreeOption(state.treeStyle);
     var topper = TOPPER_OPTIONS[getTopperIndex()];
-    var C = window.CHRISTMAS;
-    if (!C || !bg) return;
+    if (!bg || !tree) return;
 
-    // 树层：显示第 2 步选中的圣诞树
-    backgroundEls.treeImg.src = BASE_TREE_SRC;
-    backgroundEls.treeImg.style.filter = tree.filter;
+    // 统一渲染树 + 树顶（与详情页共用 TREE_RENDERER，加载真实树图）
+    window.TREE_RENDERER.applyVisual({
+      treeImg: backgroundEls.treeImg,
+      topperImg: backgroundEls.topperImg,
+      treeType: state.treeStyle,
+      topperType: state.selectedTopper
+    });
     backgroundEls.treeImg.alt = tree.name;
-
-    // 树顶层：第 3 步选中的树顶装饰
-    backgroundEls.topperImg.src = C.topperSrc(state.selectedTopper);
     backgroundEls.topperImg.alt = topper ? topper.name : "树顶装饰";
 
     backgroundEls.index.textContent = bg.name + " · " + (idx + 1) + " / " + BACKGROUND_OPTIONS.length;
@@ -716,7 +701,7 @@
         body: JSON.stringify({
           title: state.ownerName,
           owner_name: state.ownerName,
-          tree_type: getTreeOption(state.treeStyle).treeType,
+          tree_type: state.treeStyle,
           topper_type: state.selectedTopper,
           background_type: state.selectedBackground,
           hide_messages: state.privacy === "private",

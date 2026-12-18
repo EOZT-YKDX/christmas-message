@@ -26,56 +26,72 @@
   margin-bottom: 36px;
 }
 
-/* 树场景：整页主区域铺满，树框在其内水平、垂直居中。
-   保持 2:3 竖幅，与背景图（768×1152）比例一致，使背景 cover 无裁切、完整呈现。 */
+/* 浅色全屏背景下，标题与说明文字加投影保证可读 */
+.tree-page .title,
+.tree-page .subtitle {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.header .logo,
+.header .btn-link {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* 树容器：仅作居中定位，不再有竖版卡片框、橙色边框或固定比例框，树直接站在全屏背景之上 */
 .tree-page .tree-stage {
   position: relative;
-  width: 100%;
-  max-width: 460px;
-  aspect-ratio: 2 / 3;
-  height: auto;
-  margin: 0 auto;
-  cursor: pointer;
-  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: center;
-  container-type: size;
+  margin: 0 auto;
+  cursor: pointer;
+  isolation: isolate;
 }
 
-/* 树框：保持圣诞树原始 512:800 比例，在铺满场景内不裁切、不变形 */
+/* 树框：保持圣诞树原始 512:800 比例，按视口高度自适应，完整显示、不被裁剪 */
 .tree-frame {
   position: relative;
-  height: 100%;
-  max-width: 100%;
+  height: clamp(320px, 46vh, 520px);
   aspect-ratio: 512 / 800;
   z-index: 1;
   isolation: isolate;
 }
 
-/* 支持容器查询单位的浏览器：按场景宽高精确适配，宽高同时受限仍保持 512:800 */
-@supports (width: 1cqw) {
-  .tree-frame {
-    height: auto;
-    max-width: none;
-    width: min(100cqw, 64cqh);
-  }
-}
-
-/* 场景背景：铺满整页主区域，位于树本体之后。
-   使用 background-image 而非 <img>，因为 html2canvas 1.4.1 不支持解析
-   object-fit: cover，改用 background-size: cover 才能完整导出背景。 */
+/* 全屏场景背景层：覆盖整个视口，位于默认深绿颗粒背景之上、所有内容之下 */
 .tree-scene {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  width: 100vw;
+  height: 100dvh;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   z-index: 0;
   pointer-events: none;
   user-select: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.tree-scene.is-visible {
+  opacity: 1;
+}
+
+/* 全屏可读性遮罩：仅轻微压暗顶部与底部，保证浅色背景下文字可读，不把背景盖成深绿 */
+.tree-veil {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(4, 18, 14, 0.5) 0%,
+    rgba(4, 18, 14, 0.16) 28%,
+    rgba(4, 18, 14, 0.05) 52%,
+    rgba(4, 18, 14, 0.28) 100%
+  );
 }
 
 .tree-layout {
@@ -469,13 +485,6 @@
   .tree-page .tree-column {
     flex: 1 1 auto;
     min-width: 0;
-  }
-
-  .tree-page .tree-stage {
-    width: auto;
-    max-width: none;
-    height: clamp(500px, 74vh, 760px);
-    aspect-ratio: 2 / 3;
   }
 
   .tree-layout {
