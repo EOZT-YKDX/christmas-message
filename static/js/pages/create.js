@@ -2,7 +2,9 @@
   "use strict";
 
   var MAX_NAME = 30;
-  var STEP_TOTAL = 5;
+  var MIN_PASSWORD = 4;
+  var MAX_PASSWORD = 32;
+  var STEP_TOTAL = 6;
 
   // ---------- 工具：本地 / 线上环境判断 ----------
   function isLocalEnv() {
@@ -76,7 +78,8 @@
     treeStyle: "classic", // 第 2 步：树型 id（默认与首页一致的经典/默认树）
     selectedTopper: "star", // 第 3 步：树顶装饰 key
     selectedBackground: "snow-village", // 第 4 步：场景背景 key
-    privacy: "public" // 第 5 步：谁能看（public=公开可见 / private=仅自己可见）
+    privacy: "public", // 第 5 步：谁能看（public=公开可见 / private=仅自己可见）
+    password: "" // 第 6 步：进入密码（仅存内存，提交时交给后端哈希）
   };
 
   // ---------- DOM ----------
@@ -93,6 +96,8 @@
     privacyPrivate: document.getElementById("privacy-private"),
     nameInput: document.getElementById("owner-name"),
     nameCount: document.getElementById("owner-count"),
+    passwordInput: document.getElementById("tree-password"),
+    passwordConfirm: document.getElementById("tree-password-confirm"),
     snow: document.getElementById("create-snow"),
     sceneA: document.getElementById("background-scene-a"),
     sceneB: document.getElementById("background-scene-b"),
@@ -111,10 +116,18 @@
     }
   }
 
+  function validPassword() {
+    var p = els.passwordInput.value;
+    var c = els.passwordConfirm.value;
+    return p.length >= MIN_PASSWORD && p.length <= MAX_PASSWORD && p === c;
+  }
+
   function updateNext() {
     var disabled = false;
     if (state.currentStep === 1) {
       disabled = els.nameInput.value.trim() === "";
+    } else if (state.currentStep === STEP_TOTAL) {
+      disabled = !validPassword();
     }
     els.next.disabled = disabled;
 
@@ -166,6 +179,19 @@
     }
   });
 
+  els.passwordInput.addEventListener("input", updateNext);
+  els.passwordConfirm.addEventListener("input", updateNext);
+  els.passwordInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      els.passwordConfirm.focus();
+    }
+  });
+  els.passwordConfirm.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !els.next.disabled) {
+      goNext();
+    }
+  });
+
   // ---------- 步骤切换 ----------
   function goNext() {
     if (els.next.disabled) return;
@@ -178,6 +204,8 @@
       showStep(4);
     } else if (state.currentStep === 4) {
       showStep(5);
+    } else if (state.currentStep === 5) {
+      showStep(6);
     } else {
       submitCreate();
     }
@@ -623,6 +651,13 @@
       showStep(1);
       return;
     }
+    if (!validPassword()) {
+      toast("请设置密码并确认一致（4-32 位）");
+      showStep(6);
+      return;
+    }
+
+    state.password = els.passwordInput.value;
 
     setLoading(true);
     try {
@@ -635,7 +670,8 @@
           tree_type: getTreeOption(state.treeStyle).treeType,
           topper_type: state.selectedTopper,
           background_type: state.selectedBackground,
-          hide_messages: state.privacy === "private"
+          hide_messages: state.privacy === "private",
+          password: state.password
         })
       });
       // owner_token / secret_code 仅写入 localStorage，不打印、不落日志

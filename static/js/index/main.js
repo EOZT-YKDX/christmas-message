@@ -136,33 +136,34 @@
     }
   }
 
-  // ---------- 输入圣诞暗号 ----------
-  function setCodeLoading(on) {
-    const btn = document.getElementById("btn-code-submit");
+  // ---------- 进入圣诞树登录 ----------
+  function setLoginLoading(on) {
+    const btn = document.getElementById("btn-login-submit");
     btn.disabled = on;
     btn.textContent = on ? "进入中…" : "进入";
   }
 
-  async function enterCode() {
-    const code = document.getElementById("code-input").value.trim();
-    if (!code) { toast("请输入圣诞暗号"); return; }
+  async function login() {
+    const title = document.getElementById("login-name").value.trim();
+    const password = document.getElementById("login-password").value;
+    if (!title) { toast("请输入圣诞树名称"); return; }
+    if (!password) { toast("请输入圣诞树密码"); return; }
 
-    setCodeLoading(true);
+    setLoginLoading(true);
     try {
-      const data = await api("/api/lookup", {
+      const data = await api("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ secret_code: code })
+        body: JSON.stringify({ title: title, password: password })
       });
-      // 暗号即创建者管理凭证：写入 owner_token，进入自己的圣诞树管理面板
+      // 登录成功即获得创建者管理凭证：写入 owner_token，进入自己的圣诞树管理面板
       try {
         localStorage.setItem("owner_token:" + data.slug, data.owner_token);
-        localStorage.setItem("secret_code:" + data.slug, code.toUpperCase());
       } catch (e) {}
       location.href = "tree.html?slug=" + encodeURIComponent(data.slug);
     } catch (err) {
-      toast(err.message || "暗号不存在");
-      setCodeLoading(false);
+      toast(err.message || "树名称或密码不正确");
+      setLoginLoading(false);
     }
   }
 
@@ -337,13 +338,13 @@
     location.href = createPageUrl();
   });
   document.getElementById("btn-enter-code").addEventListener("click", function () {
-    openModal("modal-code");
+    openModal("modal-login");
   });
   document.getElementById("btn-create-submit").addEventListener("click", createTree);
-  document.getElementById("btn-code-submit").addEventListener("click", enterCode);
+  document.getElementById("btn-login-submit").addEventListener("click", login);
 
   bindModal("modal-create");
-  bindModal("modal-code");
+  bindModal("modal-login");
 
   initCreatePickers();
   syncCounts();
@@ -356,15 +357,18 @@
   document.getElementById("create-owner").addEventListener("keydown", function (e) {
     if (e.key === "Enter") createTree();
   });
-  document.getElementById("code-input").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") enterCode();
+  document.getElementById("login-name").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") document.getElementById("login-password").focus();
+  });
+  document.getElementById("login-password").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") login();
   });
 
   // ESC 关闭弹窗
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
       closeModal("modal-create");
-      closeModal("modal-code");
+      closeModal("modal-login");
     }
   });
 })();

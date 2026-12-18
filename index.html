@@ -40,7 +40,7 @@
 
       <div class="cta">
         <button class="btn-primary" id="btn-create-tree" type="button">创建我的圣诞树<span class="icon btn__icon" aria-hidden="true">arrow_forward</span></button>
-        <button class="btn-secondary" id="btn-enter-code" type="button">输入圣诞暗号</button>
+        <button class="btn-secondary" id="btn-enter-code" type="button">已经有圣诞树了？点我进入</button>
       </div>
     </main>
 
@@ -330,15 +330,18 @@
     </div>
   </div>
 
-  <!-- 输入圣诞暗号弹窗 -->
-  <div class="modal" id="modal-code" hidden>
+  <!-- 进入圣诞树登录弹窗 -->
+  <div class="modal" id="modal-login" hidden>
     <div class="modal-backdrop" data-close></div>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="code-title-label">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="login-title-label">
       <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
-      <h2 class="modal-title" id="code-title-label">输入圣诞暗号</h2>
-      <p class="modal-hint">输入 5 位暗号，进入自己的圣诞树</p>
-      <input class="input" id="code-input" type="text" maxlength="5" autocomplete="off" placeholder="5 位大写字母数字">
-      <button class="btn-primary" id="btn-code-submit" type="button">进入</button>
+      <h2 class="modal-title" id="login-title-label">进入你的圣诞树</h2>
+      <p class="modal-hint">输入树名称和密码，回到你的圣诞树</p>
+      <label class="field" for="login-name">圣诞树名称</label>
+      <input class="input" id="login-name" type="text" maxlength="30" autocomplete="username" placeholder="你创建时填的名字">
+      <label class="field" for="login-password">圣诞树密码</label>
+      <input class="input" id="login-password" type="password" maxlength="32" autocomplete="current-password" placeholder="创建树时设置的密码">
+      <button class="btn-primary" id="btn-login-submit" type="button">进入</button>
     </div>
   </div>
 

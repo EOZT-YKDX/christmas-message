@@ -32,14 +32,15 @@
     </div>
 
     <div class="create-progress">
-      <div class="create-progress__bar" id="progress-bar" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-label="创建进度">
+      <div class="create-progress__bar" id="progress-bar" role="progressbar" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-label="创建进度">
         <span class="create-progress__seg is-active"></span>
         <span class="create-progress__seg"></span>
         <span class="create-progress__seg"></span>
         <span class="create-progress__seg"></span>
         <span class="create-progress__seg"></span>
+        <span class="create-progress__seg"></span>
       </div>
-      <span class="create-progress__count" id="progress-count">1 / 5</span>
+      <span class="create-progress__count" id="progress-count">1 / 6</span>
     </div>
   </header>
 
@@ -167,6 +168,21 @@
             <span class="privacy-option__desc">祝福只有你自己能看到，朋友挂上后也保持私密。</span>
           </span>
         </button>
+      </div>
+    </section>
+
+    <!-- 第 6 步：设置进入密码 -->
+    <section class="create-step create-step--privacy" id="step-6" data-step="6" hidden aria-label="第六步：设置密码">
+      <h2 class="create-step__title">设置你的圣诞树密码</h2>
+      <p class="create-step__subtitle">以后在首页点「已经有圣诞树了？点我进入」，用树名和这个密码就能回来。</p>
+
+      <div class="create-field">
+        <input class="create-input" id="tree-password" type="password" maxlength="32"
+               placeholder="设置密码（4-32 位）" autocomplete="new-password" inputmode="text" spellcheck="false">
+      </div>
+      <div class="create-field">
+        <input class="create-input" id="tree-password-confirm" type="password" maxlength="32"
+               placeholder="再输入一次确认" autocomplete="new-password" inputmode="text" spellcheck="false">
       </div>
     </section>
   </main>

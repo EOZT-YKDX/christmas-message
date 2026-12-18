@@ -1,7 +1,7 @@
 /**
  * 圣诞树接口：创建
  * POST /api/trees
- * 入参：title（树标题）、owner_name（创建者昵称）
+ * 入参：title（树标题）、owner_name（创建者昵称）、password（用户设置的登录密码）
  * 产出：id、slug、secret_code（5 位大写字母数字）、owner_token、share_path
  */
 
@@ -62,6 +62,15 @@ function randomHex(bytes) {
         .join("");
 }
 
+// 密码哈希：返回 salt:sha256(salt + ":" + password) 十六进制
+async function hashPassword(password, salt) {
+    const data = new TextEncoder().encode(salt + ":" + password);
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+}
+
 export async function onRequestPost({ request, env }) {
     let body;
     try {
@@ -79,12 +88,17 @@ export async function onRequestPost({ request, env }) {
     const backgroundType = BACKGROUND_TYPES.has(sanitizeText(body.background_type)) ? sanitizeText(body.background_type) : "";
     // 谁能看：hide_messages=1 表示祝福仅树主可见（仅自己），否则公开可见
     const hideMessages = body.hide_messages ? 1 : 0;
+    // 登录密码：用户创建树时自行设置，仅存哈希，绝不落明文
+    const password = String(body.password == null ? "" : body.password).trim();
 
     if (!title || title.length > 100) {
         return json({ ok: false, error: "标题不能为空且不超过 100 字" }, 400);
     }
     if (!ownerName || ownerName.length > 50) {
         return json({ ok: false, error: "创建者昵称不能为空且不超过 50 字" }, 400);
+    }
+    if (password.length < 4 || password.length > 32) {
+        return json({ ok: false, error: "密码需为 4-32 位" }, 400);
     }
 
     // 生成唯一 slug / secret_code，冲突则重试
@@ -103,10 +117,13 @@ export async function onRequestPost({ request, env }) {
     }
 
     const ownerToken = randomHex(32);
+    // 密码加盐哈希：salt 16 字节随机 hex + sha256(salt:password)
+    const passwordSalt = randomHex(16);
+    const passwordHash = passwordSalt + ":" + (await hashPassword(password, passwordSalt));
 
     const info = await env.DB.prepare(
-        "INSERT INTO trees (slug, title, owner_name, secret_code, owner_token, tree_type, topper_type, background_type, hide_messages) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)"
-    ).bind(slug, title, ownerName, secretCode, ownerToken, treeType, topperType, backgroundType, hideMessages).run();
+        "INSERT INTO trees (slug, title, owner_name, secret_code, owner_token, tree_type, topper_type, background_type, hide_messages, password) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)"
+    ).bind(slug, title, ownerName, secretCode, ownerToken, treeType, topperType, backgroundType, hideMessages, passwordHash).run();
 
     const id = Number(info.meta.last_row_id);
     const tree = await env.DB.prepare(
