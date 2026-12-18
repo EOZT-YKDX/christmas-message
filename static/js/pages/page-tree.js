@@ -222,16 +222,15 @@
     }
   }
 
-  // ---------- 贺卡截图下载（截取用户自己的圣诞树页面） ----------
+  // ---------- 贺卡下载（圣诞树画面 + 二维码） ----------
   const CDN_PREFIX = "https://fileassets.us.ci/";
 
   function proxyImageUrl(src) {
     return "/api/proxy-image?url=" + encodeURIComponent(src);
   }
 
-  function collectCdnImages() {
-    const root = $("tree-page") || document;
-    const list = root.querySelectorAll('img[src^="' + CDN_PREFIX + '"]');
+  function collectCdnImages(root) {
+    const list = (root || document).querySelectorAll('img[src^="' + CDN_PREFIX + '"]');
     return Array.prototype.slice.call(list);
   }
 
@@ -257,14 +256,24 @@
     });
   }
 
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
   function downloadCard() {
-    const el = $("tree-page");
+    const stage = $("tree-stage");
     if (typeof html2canvas !== "function") {
       toast("截图组件未加载，请刷新后重试");
       return;
     }
-    if (!el) {
-      toast("页面内容未就绪，请稍后重试");
+    if (!stage) {
+      toast("圣诞树未就绪，请稍后重试");
       return;
     }
 
@@ -272,8 +281,8 @@
     btn.disabled = true;
     btn.textContent = "生成中…";
 
-    // 1. 图床图片临时替换为同源代理，规避 canvas 跨域污染
-    const imgs = collectCdnImages();
+    // 1. 树画面内的图床图片临时替换为同源代理，规避 canvas 跨域污染
+    const imgs = collectCdnImages(stage);
     imgs.forEach(function (img) {
       const src = img.getAttribute("src");
       if (src && src.indexOf(CDN_PREFIX) === 0) {
@@ -292,22 +301,18 @@
       });
     };
 
-    // 2. 隐藏操作区，聚焦展示内容（树、祝福墙、二维码）
-    const composer = $("composer");
-    const ownerHint = $("owner-hint");
-    const composerWasHidden = composer ? composer.hidden : false;
-    const hintWasHidden = ownerHint ? ownerHint.hidden : false;
-    if (composer) composer.hidden = true;
-    if (ownerHint) ownerHint.hidden = true;
-
+    // 2. 截取圣诞树画面，再在正下方拼接对应的二维码
     waitImagesLoaded(imgs)
       .then(function () {
-        return html2canvas(el, {
+        return html2canvas(stage, {
           scale: 2,
           useCORS: true,
-          backgroundColor: "#0b2522",
+          backgroundColor: null,
           logging: false
         });
+      })
+      .then(function (stageCanvas) {
+        return composeCard(stageCanvas);
       })
       .then(function (canvas) {
         return downloadCardCanvas(canvas);
@@ -318,11 +323,68 @@
       })
       .finally(function () {
         restore();
-        if (composer) composer.hidden = composerWasHidden;
-        if (ownerHint) ownerHint.hidden = hintWasHidden;
         btn.disabled = false;
         btn.textContent = "下载贺卡";
       });
+  }
+
+  function composeCard(stageCanvas) {
+    const W = stageCanvas.width;
+    const qrSize = Math.round(W * 0.38);
+    const gap = Math.round(W * 0.06);
+    const lineH = Math.round(W * 0.05);
+    const footerH = gap + qrSize + gap + lineH + gap;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = stageCanvas.height + footerH;
+    const ctx = canvas.getContext("2d");
+
+    // 整体深绿底（与页面背景一致）
+    ctx.fillStyle = "#0b2522";
+    ctx.fillRect(0, 0, W, canvas.height);
+
+    // 上方：真实圣诞树画面
+    ctx.drawImage(stageCanvas, 0, 0);
+
+    // 下方：二维码（白底圆角卡片）
+    const qrX = Math.round((W - qrSize) / 2);
+    const qrY = stageCanvas.height + gap;
+    const pad = Math.round(W * 0.03);
+    ctx.fillStyle = "#ffffff";
+    roundRectPath(ctx, qrX - pad, qrY - pad, qrSize + pad * 2, qrSize + pad * 2, Math.round(W * 0.04));
+    ctx.fill();
+
+    const qrCanvas = buildQrCanvas();
+    if (qrCanvas) {
+      ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
+    }
+
+    // 提示文字
+    ctx.fillStyle = "#f5f8f4";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = "600 " + Math.round(W * 0.042) + "px 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    ctx.fillText("长按识别二维码，来挂祝福", W / 2, qrY + qrSize + gap + lineH * 0.72);
+
+    return canvas;
+  }
+
+  function buildQrCanvas() {
+    try {
+      const qr = qrcode(0, "M");
+      qr.addData(getShareUrl());
+      qr.make();
+      const count = qr.getModuleCount();
+      const cell = 6;
+      const c = document.createElement("canvas");
+      c.width = count * cell;
+      c.height = count * cell;
+      qr.renderTo2dContext(c.getContext("2d"), cell);
+      return c;
+    } catch (e) {
+      return null;
+    }
   }
 
   function downloadCardCanvas(canvas) {
