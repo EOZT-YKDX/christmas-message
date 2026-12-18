@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="朋友把祝福挂在你的圣诞树上。写祝福、送挂件，在 12月25日 一起开启。">
+  <title>我的圣诞树 · 夜の星</title>
+  <link rel="icon" href="https://fileassets.us.ci/file/christmas/toppers/topper-star.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=content_copy,share,menu,visibility_off,flag&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/common/base.css">
+  <link rel="stylesheet" href="static/css/pages/page-tree.css">
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <header class="header">
+    <a class="logo" id="logo" href="index.html">
+      <img class="logo-icon" src="https://fileassets.us.ci/file/christmas/trees/tree-forest.webp" alt="" aria-hidden="true">
+      <span>独属于你的圣诞树</span>
+    </a>
+  </header>
+
+  <main class="tree-page" id="tree-page">
+    <h1 class="title" id="tree-title">加载中…</h1>
+    <p class="subtitle" id="tree-subtitle">把祝福挂上这棵树</p>
+
+    <div class="tree-layout">
+      <div class="tree-stage" id="tree-stage">
+        <img class="tree-scene" id="tree-scene" alt="" aria-hidden="true" hidden>
+        <img class="tree" id="tree-img" src="https://fileassets.us.ci/file/christmas/trees/tree-forest.webp" alt="圣诞树" width="512" height="800">
+        <img class="tree-topper" id="tree-topper" src="https://fileassets.us.ci/file/christmas/toppers/topper-star.webp" alt="" aria-hidden="true">
+        <div class="ornament-layer" id="ornament-layer" aria-hidden="true"></div>
+        <div class="slot-layer" id="slot-layer" aria-hidden="true"></div>
+        <div class="ghost" id="ghost" aria-hidden="true"></div>
+      </div>
+
+      <section class="composer" id="composer" aria-label="挂祝福">
+        <div class="ornament-picker" id="ornament-picker" role="radiogroup" aria-label="选择挂件类型"></div>
+
+        <label class="field" for="nickname">昵称</label>
+        <input class="input" id="nickname" name="nickname" type="text" maxlength="20"
+               placeholder="你的名字（1-20 字）" autocomplete="nickname">
+
+        <label class="field" for="message">祝福语</label>
+        <textarea class="input" id="message" name="message" rows="3" maxlength="200"
+                  placeholder="写下祝福（1-200 字）"></textarea>
+
+        <p class="position-hint" id="position-hint">点击树上的圆点或任意位置选择挂放点</p>
+
+        <button class="btn-primary" id="btn-submit" type="button">挂上祝福</button>
+      </section>
+    </div>
+
+    <section class="wall" id="wall" aria-label="留言墙">
+      <h2 class="wall-title" id="wall-count">留言墙</h2>
+      <ul class="wall-list" id="wall-list"></ul>
+    </section>
+
+  </main>
+
+  <script src="static/js/common/snow.js"></script>
+  <script src="static/js/common/christmas-assets.js"></script>
+  <script src="static/js/pages/page-tree.js"></script>
+</body>
+</html>

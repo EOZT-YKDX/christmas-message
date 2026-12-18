@@ -1,0 +1,1005 @@
+:root {
+  --bg-1: #0b2522;
+  --bg-2: #0e2925;
+  --text: #f5f8f4;
+  --text-2: #dce6e0;
+  --text-dim: #b3c5bb;
+  --faint: #8fa89b;
+  --accent: #c74449;
+  --accent-dark: #b63b41;
+  --gold: #d2b579;
+  --snow: #ffffff;
+  --card: #12332d;
+  --card-2: #173c34;
+  --field: #102d28;
+  --border: #ffffff0f;
+  --border-strong: #3e6052;
+  --shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  --paper: #f8f9f5;
+  --ink: #1f3b33;
+  --ink-muted: #5e7a70;
+  --font: "Figtree", system-ui, -apple-system, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-hand: "Patrick Hand", "Comic Sans MS", cursive;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* 确保 hidden 属性始终生效（覆盖 .composer 等 display: flex 规则） */
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--text);
+  font-family: var(--font);
+  background-color: var(--bg-1);
+  background-image: url("https://fileassets.us.ci/file/christmas/environment/pine-paper.webp");
+  background-repeat: repeat;
+  background-attachment: fixed;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* 首页：首屏 Hero 固定在 100dvh，页面其余部分可正常滚动 */
+.hero {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.logo-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-link {
+  background: none;
+  border: 1px solid rgba(245, 248, 244, 0.28);
+  color: var(--text);
+  font-size: 14px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-link:hover {
+  background: rgba(245, 248, 244, 0.08);
+  border-color: rgba(245, 248, 244, 0.45);
+}
+
+/* 图标：Material Symbols Rounded 字形 */
+.icon {
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  font-size: inherit;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.btn__icon {
+  font-size: 22px;
+}
+
+/* 顶栏小按钮（登录）与图标按钮（菜单） */
+.btn-sm {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
+  border-radius: 18px;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid rgba(245, 248, 244, 0.28);
+  border-radius: 50%;
+  color: var(--text);
+  font-size: 22px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.icon-btn:hover {
+  background: rgba(245, 248, 244, 0.08);
+  border-color: rgba(245, 248, 244, 0.45);
+}
+
+.home {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 20px 0;
+}
+
+.title {
+  margin: 2px 0 6px;
+  font-size: clamp(28px, 7vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.subtitle {
+  margin: 0 0 2px;
+  color: var(--text-dim);
+  font-size: clamp(15px, 3.6vw, 17px);
+  line-height: 1.5;
+}
+
+.tree-stage {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  margin: 6px auto 4px;
+}
+
+/* 首页：树按视口高度缩放并居中，保持原始宽高比、不撑破首屏 */
+.home .tree-stage {
+  --tree-h: clamp(46vh, 52vh, 56vh);
+  height: var(--tree-h);
+  width: calc(var(--tree-h) * 0.64);
+  margin-top: auto;
+  margin-bottom: 12px;
+}
+
+.tree {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+}
+
+/* 第 4 层前景树根积雪：纯白小弧度雪堆，盖住树干最底端约 8–12px（层级高于树干，挂件层在 DOM 中位于其后、仍渲染其上） */
+.tree-snow-base {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  width: 78%;
+  height: 28px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.tree-snow-base svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 4px rgba(150, 176, 190, 0.35));
+}
+
+/* 底部全宽雪原：多层柔和雪丘（SVG 渐变填充），顶部白丘、向下过渡淡蓝灰阴影、底部渐隐融入深绿背景 */
+.snow-field {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(210px, 29vh, 320px);
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.snow-field svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 雪地下缘雾化层：透明 → 淡蓝灰雾气 → 深绿背景，占底部 40%，叠加轻微模糊，让白雪柔和融入下一板块，不留硬边 */
+.snow-field__fog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40%;
+  background: linear-gradient(to bottom,
+    rgba(184, 203, 216, 0) 0%,
+    rgba(184, 203, 216, 0.45) 32%,
+    rgba(11, 38, 30, 0.72) 62%,
+    var(--bg-1) 100%);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.ornament-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.deco {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+.deco img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 图片挂件：随树等比缩放，以顶部为轴做微风摇摆 */
+.deco--ornament {
+  width: clamp(30px, 3.2vw, 44px);
+  transform-origin: 50% 10%;
+  animation: deco-breeze var(--breeze-duration, 5s) ease-in-out var(--breeze-phase, 0s) infinite alternate;
+}
+
+.deco--ornament img {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+@keyframes deco-breeze {
+  from { transform: translate(-50%, -50%) rotate(calc(var(--breeze-angle, 2deg) * -1)); }
+  to   { transform: translate(-50%, -50%) rotate(var(--breeze-angle, 2deg)); }
+}
+
+/* 树顶金星星：固定居中，不参与随机与摇摆 */
+.deco--star {
+  width: 22%;
+}
+
+.deco--star img {
+  filter: drop-shadow(0 0 14px rgba(210, 181, 121, 0.55))
+    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+.cta {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 320px;
+  margin-top: 0;
+  margin-bottom: calc(clamp(24px, 4vh, 32px) + env(safe-area-inset-bottom));
+}
+
+.btn-primary {
+  width: 100%;
+  height: 52px;
+  padding: 0 22px;
+  font: 600 17px var(--font);
+  color: #ffffff;
+  background: var(--accent);
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  transition: background 0.2s ease, transform 0.2s var(--ease-out), box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  background: var(--accent-dark);
+}
+
+.btn-primary:active {
+  background: var(--accent-dark);
+  transform: scale(0.98);
+}
+
+/* 首屏主按钮：红色圆角矩形（对齐参考站），带箭头图标 */
+.cta .btn-primary {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.btn-secondary {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 6px 12px;
+  transition: color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  color: var(--text);
+}
+
+/* 首屏「输入圣诞暗号」：轻量文字链接（无胶囊底），置于较暗的雪地/雾化过渡区，白字 + 深投影保证可读 */
+.cta .btn-secondary {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 4px 12px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  transition: color 0.15s ease;
+}
+
+.cta .btn-secondary:hover {
+  color: #ffffff;
+}
+
+/* ---------- 弹窗 ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.modal-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  text-align: left;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.modal-close:hover {
+  color: var(--text);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.modal-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* ---------- 表单控件（首页与留言页共用） ---------- */
+.field {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+.input {
+  width: 100%;
+  background: var(--field);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 16px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.input::placeholder {
+  color: var(--faint);
+}
+
+/* ---------- 树型 / 树顶饰选择（图片缩略选择器） ---------- */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 168px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.picker-chip {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--card-2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.picker-chip img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.picker-chip:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.picker-chip.selected {
+  border-color: var(--gold);
+  background: rgba(210, 181, 121, 0.14);
+}
+
+.picker-chip:active {
+  transform: scale(0.92);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(18, 51, 45, 0.96);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ---------- 首页分区（首屏之后） ---------- */
+.section {
+  position: relative;
+  z-index: 2;
+  padding: 64px 24px 24px;
+}
+
+.section-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.section-title {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 5vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.section-subtitle {
+  margin: 0 auto 32px;
+  max-width: 560px;
+  color: var(--text-dim);
+  font-size: 16px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* 板块 1：圣诞树留言是什么？ */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.about-text,
+.about-note {
+  margin: 0 0 12px;
+  color: var(--text-dim);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.about-note {
+  margin-bottom: 0;
+}
+
+.about-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.stat-emoji {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* 板块 2：三步装饰你的圣诞树 */
+.steps {
+  text-align: center;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.step-card {
+  position: relative;
+  padding: 28px 20px 26px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.step-visual {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  margin: 0 auto 12px;
+}
+
+.step-num {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.step-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.step-desc {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* 板块 2b：为什么大家都爱 */
+.features {
+  text-align: center;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.feature-icon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
+  border-radius: 12px;
+  background: rgba(210, 181, 121, 0.12);
+}
+
+.feature-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.feature-desc {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* 板块 3：可以挂到朋友树上的挂件 */
+.ornaments {
+  text-align: center;
+}
+
+.ornament-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.ornament-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.ornament-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.ornament-name {
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* 板块 4：谁能看，由写的人决定 */
+.privacy-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.letter-card {
+  padding: 26px 22px;
+  background: var(--paper);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+  text-align: left;
+  color: var(--ink);
+  font-family: var(--font-hand);
+}
+
+.letter-greeting {
+  margin: 0 0 12px;
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.letter-body {
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.letter-sign {
+  margin: 0 0 16px;
+  text-align: right;
+  font-size: 16px;
+  color: var(--ink-muted);
+}
+
+.letter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.letter-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  border: 1px solid rgba(31, 59, 51, 0.25);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+.letter-tag .icon {
+  font-size: 15px;
+}
+
+.privacy-copy .section-subtitle {
+  text-align: left;
+  margin: 0 0 24px;
+  max-width: none;
+}
+
+.privacy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.privacy-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.privacy-icon {
+  font-size: 22px;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.privacy-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.privacy-desc {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* 板块 5：把你的树分享给谁 */
+.share {
+  text-align: center;
+}
+
+.share-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.share-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 22px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.share-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.share-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.share-desc {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (min-width: 768px) {
+  .home {
+    padding-top: 16px;
+  }
+
+  .home .tree-stage {
+    --tree-h: clamp(54vh, 60vh, 66vh);
+  }
+
+  .cta {
+    max-width: 400px;
+  }
+
+  .about-grid {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: 48px;
+  }
+
+  .steps-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .ornament-grid {
+    grid-template-columns: repeat(10, 1fr);
+  }
+
+  .privacy-grid {
+    grid-template-columns: 1fr 1.25fr;
+    align-items: center;
+    gap: 48px;
+  }
+
+  .share-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .tree-stage,
+  .tree,
+  .deco--ornament {
+    animation: none;
+  }
+
+  .toast {
+    transition: none;
+  }
+}

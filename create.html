@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="创建一棵属于你的圣诞树，让朋友挂上装饰和写给你的祝福。">
+  <title>新建圣诞树 · 夜の星</title>
+  <link rel="icon" href="https://fileassets.us.ci/file/christmas/toppers/topper-star.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_back,close,arrow_forward,chevron_left,chevron_right&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/common/base.css">
+  <link rel="stylesheet" href="static/css/pages/create.css">
+</head>
+<body class="create-page">
+  <!-- 第 4 步全屏背景双缓冲层（A/B 交错淡入；未加载完成时保持透明，露出原始深绿颗粒背景） -->
+  <img class="create-scene" id="background-scene-a" alt="" draggable="false" hidden>
+  <img class="create-scene" id="background-scene-b" alt="" draggable="false" hidden>
+  <div class="create-scene-veil" aria-hidden="true" hidden></div>
+
+  <!-- 顶部栏：返回 / 标题 / 关闭 -->
+  <header class="create-header">
+    <div class="create-topbar">
+      <button class="create-topbar__btn" id="btn-back" type="button" aria-label="返回">
+        <span class="icon" aria-hidden="true">arrow_back</span>
+      </button>
+      <h1 class="create-topbar__title">新建圣诞树</h1>
+      <button class="create-topbar__btn" id="btn-close" type="button" aria-label="关闭">
+        <span class="icon" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <div class="create-progress">
+      <div class="create-progress__bar" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-label="创建进度">
+        <span class="create-progress__seg is-active"></span>
+        <span class="create-progress__seg"></span>
+        <span class="create-progress__seg"></span>
+        <span class="create-progress__seg"></span>
+      </div>
+      <span class="create-progress__count" id="progress-count">1 / 4</span>
+    </div>
+  </header>
+
+  <main class="create-main">
+    <!-- 第 1 步：命名 -->
+    <section class="create-step is-active" id="step-1" data-step="1" aria-label="第一步：命名">
+      <h2 class="create-step__title">你想叫什么？</h2>
+      <p class="create-step__subtitle">会显示在你的圣诞树上。</p>
+      <div class="create-field">
+        <input class="create-input" id="owner-name" type="text" maxlength="30"
+               placeholder="你的名字" autocomplete="nickname" inputmode="text" spellcheck="false">
+        <span class="create-field__count" id="owner-count" aria-live="polite">0 / 30</span>
+      </div>
+    </section>
+
+    <!-- 第 2 步：选择你的圣诞树 -->
+    <section class="create-step create-step--tree" id="step-2" data-step="2" hidden aria-label="第二步：选择你的圣诞树">
+      <div class="tree-pick">
+        <div class="tree-pick__head">
+          <h2 class="create-step__title">选择你的圣诞树</h2>
+          <p class="create-step__subtitle" id="tree-index">经典绿 · 1 / 16</p>
+        </div>
+
+        <div class="tree-pick__preview">
+          <button class="tree-pick__arrow tree-pick__arrow--prev" id="tree-prev" type="button" aria-label="上一棵圣诞树">
+            <span class="icon" aria-hidden="true">chevron_left</span>
+          </button>
+
+          <div class="tree-pick__stage">
+            <img class="tree-pick__img" id="tree-preview-img" alt="圣诞树预览" draggable="false">
+          </div>
+
+          <button class="tree-pick__arrow tree-pick__arrow--next" id="tree-next" type="button" aria-label="下一棵圣诞树">
+            <span class="icon" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <p class="tree-pick__caption" id="tree-caption">我的圣诞树</p>
+
+        <div class="tree-pick__strip-wrap">
+          <div class="tree-pick__strip" id="tree-strip" role="radiogroup" aria-label="圣诞树缩略图"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 3 步：选择树顶装饰 -->
+    <section class="create-step create-step--tree" id="step-3" data-step="3" hidden aria-label="第三步：选择树顶装饰">
+      <div class="tree-pick">
+        <div class="tree-pick__head">
+          <h2 class="create-step__title">选择树顶装饰</h2>
+          <p class="create-step__subtitle" id="topper-index">星星 · 1 / 12</p>
+        </div>
+
+        <div class="tree-pick__preview">
+          <button class="tree-pick__arrow tree-pick__arrow--prev" id="topper-prev" type="button" aria-label="上一个树顶装饰">
+            <span class="icon" aria-hidden="true">chevron_left</span>
+          </button>
+
+          <div class="tree-pick__stage tree-pick__stage--combo">
+            <img class="tree-pick__img" id="topper-tree-img" alt="圣诞树预览" draggable="false">
+            <img class="tree-pick__topper" id="topper-preview-img" alt="" draggable="false">
+          </div>
+
+          <button class="tree-pick__arrow tree-pick__arrow--next" id="topper-next" type="button" aria-label="下一个树顶装饰">
+            <span class="icon" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <p class="tree-pick__caption" id="topper-caption">我的圣诞树</p>
+
+        <div class="tree-pick__strip-wrap">
+          <div class="tree-pick__strip" id="topper-strip" role="radiogroup" aria-label="树顶装饰缩略图"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 步：选择背景 -->
+    <section class="create-step create-step--tree" id="step-4" data-step="4" hidden aria-label="第四步：选择背景">
+      <div class="tree-pick">
+        <div class="tree-pick__head">
+          <h2 class="create-step__title">选择背景</h2>
+          <p class="create-step__subtitle" id="background-index">雪村 · 1 / 6</p>
+        </div>
+
+        <div class="tree-pick__preview">
+          <button class="tree-pick__arrow tree-pick__arrow--prev" id="background-prev" type="button" aria-label="上一个背景">
+            <span class="icon" aria-hidden="true">chevron_left</span>
+          </button>
+
+          <div class="tree-pick__stage tree-pick__stage--combo">
+            <img class="tree-pick__img" id="background-tree-img" alt="圣诞树预览" draggable="false">
+            <img class="tree-pick__topper" id="background-topper-img" alt="" draggable="false">
+          </div>
+
+          <button class="tree-pick__arrow tree-pick__arrow--next" id="background-next" type="button" aria-label="下一个背景">
+            <span class="icon" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <p class="tree-pick__caption" id="background-caption">我的圣诞树</p>
+
+        <div class="tree-pick__strip-wrap">
+          <div class="tree-pick__strip" id="background-strip" role="radiogroup" aria-label="背景缩略图"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 树选择步骤底部雪地背景 -->
+  <div class="create-snow" id="create-snow" aria-hidden="true" hidden>
+    <svg viewBox="0 0 1440 240" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" role="presentation">
+      <path fill="rgba(196,214,226,0.18)" d="M0,96 C160,80 320,104 480,92 C640,80 800,104 960,96 C1120,88 1280,102 1440,94 L1440,240 L0,240 Z"></path>
+      <path fill="rgba(226,238,246,0.55)" d="M0,128 C180,110 360,136 540,124 C720,112 900,136 1080,128 C1260,120 1380,132 1440,128 L1440,240 L0,240 Z"></path>
+      <path fill="#eef4f9" d="M0,164 C200,148 400,172 600,160 C800,148 1000,172 1200,164 C1320,158 1400,166 1440,164 L1440,240 L0,240 Z"></path>
+    </svg>
+  </div>
+
+  <footer class="create-footer">
+    <button class="create-next" id="btn-next" type="button" disabled>
+      <span id="btn-next-label">下一步</span>
+      <span class="icon" aria-hidden="true">arrow_forward</span>
+    </button>
+  </footer>
+
+  <script src="static/js/common/christmas-assets.js"></script>
+  <script src="static/js/pages/create.js"></script>
+</body>
+</html>

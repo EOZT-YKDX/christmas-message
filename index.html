@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="免费创建一棵圣诞树，分享一个链接，让朋友挂上装饰和写给你的祝福。">
+  <title>夜の星 · 做一棵让朋友挂满祝福的圣诞树</title>
+  <link rel="icon" href="https://fileassets.us.ci/file/christmas/toppers/topper-star.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=arrow_forward,expand_more,link,lock,lock_open,visibility_off,flag,music_note,menu,content_copy,smartphone,card_giftcard,palette,group,share,refresh&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/common/base.css">
+</head>
+<body class="home-page">
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <section class="hero">
+    <header class="header">
+      <a class="logo" id="logo" href="index.html">
+        <img class="logo-icon" src="https://fileassets.us.ci/file/christmas/trees/tree-forest.webp" alt="" aria-hidden="true">
+        <span>独属于你的圣诞树</span>
+      </a>
+    </header>
+
+    <main class="home">
+      <h1 class="title" id="home-title">和朋友一起装饰圣诞树</h1>
+      <p class="subtitle" id="home-subtitle">免费创建一棵圣诞树，分享一个链接，让朋友挂上装饰和写给你的祝福。</p>
+
+      <div class="tree-stage" id="tree-stage">
+        <img class="tree" id="home-tree" src="https://fileassets.us.ci/file/christmas/trees/tree-forest.webp" alt="圣诞树" width="512" height="800">
+        <div class="tree-snow-base" aria-hidden="true">
+          <svg viewBox="0 0 260 44" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+            <path fill="#eaf2f8" d="M6 44 C40 35 82 24 130 22 C178 24 220 35 254 44 Z"></path>
+            <path fill="#ffffff" d="M0 44 C36 32 84 18 130 16 C176 18 224 32 260 44 Z"></path>
+          </svg>
+        </div>
+        <div class="ornament-layer" id="ornament-layer" aria-hidden="true"></div>
+      </div>
+
+      <div class="cta">
+        <button class="btn-primary" id="btn-create-tree" type="button">创建我的圣诞树<span class="icon btn__icon" aria-hidden="true">arrow_forward</span></button>
+        <button class="btn-secondary" id="btn-enter-code" type="button">输入圣诞暗号</button>
+      </div>
+    </main>
+
+    <div class="snow-field" aria-hidden="true">
+      <svg class="snow-field__waves" viewBox="0 0 1440 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <linearGradient id="snow-back" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#dbe8f2"/>
+            <stop offset="0.55" stop-color="#bcd0e0"/>
+            <stop offset="1" stop-color="#a9c0d3" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="snow-midback" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f4f9fd"/>
+            <stop offset="0.55" stop-color="#d5e4ef"/>
+            <stop offset="1" stop-color="#bfd3e2" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="snow-main" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="0.45" stop-color="#e9f1f7"/>
+            <stop offset="0.7" stop-color="#d7e5ef"/>
+            <stop offset="1" stop-color="#9fb7ca" stop-opacity="0.9"/>
+          </linearGradient>
+          <filter id="snow-hi" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="10"/>
+          </filter>
+          <filter id="snow-edge" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="16"/>
+          </filter>
+          <filter id="snow-lo" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="22"/>
+          </filter>
+          <filter id="snow-grain" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.75 0.9" numOctaves="3" seed="7" stitchTiles="stitch" result="noise"/>
+            <feColorMatrix in="noise" type="saturate" values="0"/>
+          </filter>
+        </defs>
+
+        <!-- ① 后层远景雪脊 + 下沿冷蓝灰阴影 -->
+        <path fill="url(#snow-back)" d="M0 92 C150 84 290 98 430 88 C570 78 710 96 850 88 C990 80 1130 96 1270 90 C1350 86 1410 90 1440 90 L1440 360 L0 360 Z"></path>
+        <path fill="none" stroke="rgba(75,110,140,0.38)" stroke-width="6" transform="translate(0 6)" filter="url(#snow-edge)" d="M0 92 C150 84 290 98 430 88 C570 78 710 96 850 88 C990 80 1130 96 1270 90 C1350 86 1410 90 1440 90"></path>
+
+        <!-- ② 中后层雪坡 + 下沿冷蓝灰阴影 -->
+        <path fill="url(#snow-midback)" d="M0 124 C130 114 270 128 410 118 C550 108 690 128 830 120 C970 112 1110 128 1250 122 C1340 118 1400 122 1440 122 L1440 360 L0 360 Z"></path>
+        <path fill="none" stroke="rgba(75,110,140,0.38)" stroke-width="6" transform="translate(0 6)" filter="url(#snow-edge)" d="M0 124 C130 114 270 128 410 118 C550 108 690 128 830 120 C970 112 1110 128 1250 122 C1340 118 1400 122 1440 122"></path>
+
+        <!-- ③ 蓝灰凹谷（暗谷） -->
+        <ellipse cx="230" cy="175" rx="130" ry="26" fill="#9db5c8" opacity="0.42" filter="url(#snow-lo)"></ellipse>
+        <ellipse cx="450" cy="185" rx="150" ry="30" fill="#9db5c8" opacity="0.52" filter="url(#snow-lo)"></ellipse>
+        <ellipse cx="820" cy="168" rx="140" ry="26" fill="#9db5c8" opacity="0.45" filter="url(#snow-lo)"></ellipse>
+        <ellipse cx="1010" cy="180" rx="150" ry="26" fill="#9db5c8" opacity="0.46" filter="url(#snow-lo)"></ellipse>
+        <ellipse cx="1320" cy="184" rx="140" ry="24" fill="#9db5c8" opacity="0.40" filter="url(#snow-lo)"></ellipse>
+
+        <!-- ④ 主雪面（覆盖最大面积）：左缓丘 → 中左浅凹 → 树根下方隆起 → 右侧宽坡 -->
+        <path fill="url(#snow-main)" d="M0 178 C90 170 160 166 230 166 C320 172 380 194 450 200 C540 190 620 158 720 150 C830 158 950 170 1090 178 C1230 178 1350 178 1440 180 L1440 360 L0 360 Z"></path>
+
+        <!-- ⑤ 亮白高光雪脊（亮脊，叠加在凹谷上方的丘峰） -->
+        <ellipse cx="230" cy="160" rx="82" ry="13" fill="#ffffff" opacity="0.9" filter="url(#snow-hi)"></ellipse>
+        <ellipse cx="720" cy="144" rx="100" ry="15" fill="#ffffff" opacity="0.9" filter="url(#snow-hi)"></ellipse>
+        <ellipse cx="1150" cy="170" rx="90" ry="13" fill="#ffffff" opacity="0.85" filter="url(#snow-hi)"></ellipse>
+
+        <!-- ⑥ 细颗粒噪点（纸感） -->
+        <rect x="0" y="0" width="1440" height="360" filter="url(#snow-grain)" opacity="0.08"></rect>
+      </svg>
+      <div class="snow-field__fog"></div>
+    </div>
+  </section>
+
+  <!-- 板块 1：这是什么 -->
+  <section class="section about" id="section-about">
+    <div class="section-inner">
+      <div class="about-grid">
+        <div class="about-copy">
+          <h2 class="section-title">这是什么？</h2>
+          <p class="about-text">是一棵由朋友替你装饰的免费在线圣诞树。你种下一棵树并分享链接，每位来访的朋友都能挂上一个承载心意的挂件。</p>
+          <p class="about-note">祝福会封存到12月25日，所以整个季节你的树都在悄悄长满惊喜。无需安装任何应用，在手机、平板和电脑的浏览器里都能用。</p>
+        </div>
+        <div class="about-cards">
+          <div class="stat-card">
+            <img class="stat-emoji" src="https://fileassets.us.ci/file/christmas/trees/tree-forest.webp" alt="" loading="lazy" decoding="async">
+            <strong class="stat-value"><span data-count="trees">16</span> 款</strong>
+            <span class="stat-label">圣诞树</span>
+          </div>
+          <div class="stat-card">
+            <img class="stat-emoji" src="https://fileassets.us.ci/file/christmas/toppers/topper-star.webp" alt="" loading="lazy" decoding="async">
+            <strong class="stat-value"><span data-count="toppers">12</span> 种</strong>
+            <span class="stat-label">树顶装饰</span>
+          </div>
+          <div class="stat-card">
+            <img class="stat-emoji" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-red-bauble.webp" alt="" loading="lazy" decoding="async">
+            <strong class="stat-value"><span data-count="ornaments">20</span> 种</strong>
+            <span class="stat-label">挂件</span>
+          </div>
+          <div class="stat-card">
+            <img class="stat-emoji" src="https://fileassets.us.ci/file/christmas/advent/themes/snow-village.webp" alt="" loading="lazy" decoding="async">
+            <strong class="stat-value"><span data-count="backgrounds">6</span> 种</strong>
+            <span class="stat-label">背景</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 板块 2：三步装饰你的圣诞树 -->
+  <section class="section steps" id="section-steps">
+    <div class="section-inner">
+      <h2 class="section-title">三步装饰你的圣诞树</h2>
+      <p class="section-subtitle">用一个链接，把你的圣诞树变成装满祝福的留言墙。种下它、分享它，剩下的交给朋友来装饰。</p>
+      <div class="steps-grid">
+        <div class="step-card">
+          <img class="step-visual" src="https://fileassets.us.ci/file/christmas/trees/tree-forest.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <span class="step-num">1</span>
+          <h3 class="step-title">种下你的树</h3>
+          <p class="step-desc">给树取个名字，从 <span data-count="trees">16</span> 款圣诞树和 <span data-count="toppers">12</span> 种树顶装饰中挑选。整个季节里造型都能随时更换。</p>
+        </div>
+        <div class="step-card">
+          <img class="step-visual" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-envelope.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <span class="step-num">2</span>
+          <h3 class="step-title">分享给朋友们</h3>
+          <p class="step-desc">复制你的圣诞树链接或一键分享到微信、QQ、抖音等社交平台</p>
+        </div>
+        <div class="step-card">
+          <img class="step-visual" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-gift.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <span class="step-num">3</span>
+          <h3 class="step-title">好友留言祝福</h3>
+          <p class="step-desc">朋友从 <span data-count="ornaments">20</span> 种挂件中挑一个，写下祝福挂到你的树上。所有祝福在 12月25日 开启。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 板块 3：为什么大家都爱你的圣诞树 -->
+  <section class="section features" id="section-features">
+    <div class="section-inner">
+      <h2 class="section-title">为什么大家都爱你的圣诞树</h2>
+      <p class="section-subtitle">收集圣诞祝福需要的一切都在这里，简单不折腾。</p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-icon" aria-hidden="true"><span class="icon">smartphone</span></span>
+          <h3 class="feature-title">无需下载应用</h3>
+          <p class="feature-desc">直接在浏览器里创建和分享。朋友打开链接，几秒钟就能开始装饰。</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon" aria-hidden="true"><span class="icon">card_giftcard</span></span>
+          <h3 class="feature-title">封存的惊喜</h3>
+          <p class="feature-desc">祝福在开启日之前都是锁着的，到时一次读完，就像拆礼物一样。</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon" aria-hidden="true"><span class="icon">palette</span></span>
+          <h3 class="feature-title">手绘挂件</h3>
+          <p class="feature-desc">铃铛、彩球、驯鹿、热可可、摇马……每位朋友都能挑一个最贴合心意的挂件。</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon" aria-hidden="true"><span class="icon">group</span></span>
+          <h3 class="feature-title">人人都有位置</h3>
+          <p class="feature-desc">枝头挂满后，树会自动多出一页，每页 12 个挂件，一个朋友都不会落下。</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon" aria-hidden="true"><span class="icon">share</span></span>
+          <h3 class="feature-title">随处分享</h3>
+          <p class="feature-desc">把链接发到群聊、动态或私信里。每一次分享都会给你的树带来更多挂件。</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon" aria-hidden="true"><span class="icon">refresh</span></span>
+          <h3 class="feature-title">随时换造型</h3>
+          <p class="feature-desc">树的款式、树顶装饰和名字都能随时更换，树上的祝福原样保留。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 板块 4：可以挂到朋友树上的挂件 -->
+  <section class="section ornaments" id="section-ornaments">
+    <div class="section-inner">
+      <h2 class="section-title">可以挂到朋友树上的挂件</h2>
+      <p class="section-subtitle">每一条祝福都会变成一个挂件。朋友装饰你的树时，可以从这 <span data-count="ornaments">20</span> 种里挑选。</p>
+      <ul class="ornament-grid">
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-red-bauble.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">红色球球</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-blue-bauble.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">蓝色球球</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-bell.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">铃铛</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-candy-cane.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">拐杖糖</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-snowflake.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">雪花</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-gingerbread.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">姜饼人</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-snowman.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">雪人</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-santa.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">圣诞老人</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-reindeer.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">驯鹿</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-penguin.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">企鹅</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-stocking.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">圣诞袜</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-gift.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">礼物盒</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-envelope.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">信封</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-mittens.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">手套</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-bow.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">蝴蝶结</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-holly.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">冬青</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-pinecone.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">松果</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-house.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">姜饼屋</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-cocoa.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">热可可</span></li>
+        <li class="ornament-item"><img class="ornament-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-horse.webp" alt="" loading="lazy" decoding="async"><span class="ornament-name">摇马</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 板块 5：谁能看，由写的人决定 -->
+  <section class="section privacy" id="section-privacy">
+    <div class="section-inner">
+      <div class="privacy-grid">
+        <div class="letter-card">
+          <p class="letter-greeting">亲爱的 小回，</p>
+          <p class="letter-body">谢谢你一直在。想说的话都挂在这里，愿你被喜欢的人和小小的快乐包围。</p>
+          <p class="letter-sign">来自匿名朋友</p>
+          <div class="letter-tags">
+            <span class="letter-tag"><span class="icon" aria-hidden="true">visibility_off</span>匿名</span>
+            <span class="letter-tag"><span class="icon" aria-hidden="true">lock</span>仅 小回 可见</span>
+          </div>
+        </div>
+        <div class="privacy-copy">
+          <h2 class="section-title">谁能看，由写的人决定。</h2>
+          <p class="section-subtitle">每条祝福默认仅树主可见，除非写的人选择公开。</p>
+          <ul class="privacy-list">
+            <li class="privacy-item">
+              <span class="privacy-icon" aria-hidden="true"><span class="icon">lock</span></span>
+              <div class="privacy-text">
+                <h3 class="privacy-title">默认私密</h3>
+                <p class="privacy-desc">只有你和树主能看到你的祝福内容。</p>
+              </div>
+            </li>
+            <li class="privacy-item">
+              <span class="privacy-icon" aria-hidden="true"><span class="icon">lock_open</span></span>
+              <div class="privacy-text">
+                <h3 class="privacy-title">也可选择公开</h3>
+                <p class="privacy-desc">开启“让其他人可见”，祝福开启后访客也能看到。</p>
+              </div>
+            </li>
+            <li class="privacy-item">
+              <span class="privacy-icon" aria-hidden="true"><span class="icon">visibility_off</span></span>
+              <div class="privacy-text">
+                <h3 class="privacy-title">匿名，真的匿名</h3>
+                <p class="privacy-desc">隐藏姓名后，树主也只会看到“匿名”。</p>
+              </div>
+            </li>
+            <li class="privacy-item">
+              <span class="privacy-icon" aria-hidden="true"><span class="icon">flag</span></span>
+              <div class="privacy-text">
+                <h3 class="privacy-title">一键举报</h3>
+                <p class="privacy-desc">如遇不友善内容，可直接在祝福中举报。我们会认真处理。</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 板块 6：把你的树分享给谁 -->
+  <section class="section share" id="section-share">
+    <div class="section-inner">
+      <h2 class="section-title">把你的树分享给谁</h2>
+      <p class="section-subtitle">任何想在圣诞节传递一点温暖的圈子，都适合一棵圣诞树。</p>
+      <div class="share-grid">
+        <div class="share-card">
+          <img class="share-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-envelope.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <h3 class="share-title">好友和群聊</h3>
+          <p class="share-desc">把树丢进群聊，看枝头慢慢挂满只有你们懂的梗和暖心话。</p>
+        </div>
+        <div class="share-card">
+          <img class="share-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-house.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <h3 class="share-title">远近的家人</h3>
+          <p class="share-desc">父母、表亲和在外地的亲戚，无论在哪里过节，都能挂上一份祝福。</p>
+        </div>
+        <div class="share-card">
+          <img class="share-icon" src="https://fileassets.us.ci/file/christmas/ornaments/ornament-snowman.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <h3 class="share-title">同学和同事</h3>
+          <p class="share-desc">让班级、社团或团队互相道谢、一起为这一年收尾的简单方式。</p>
+        </div>
+        <div class="share-card">
+          <img class="share-icon" src="https://fileassets.us.ci/file/christmas/toppers/topper-heart.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <h3 class="share-title">特别的人</h3>
+          <p class="share-desc">收集身边最亲近的人写给你的真心话，在 12月25日 一起打开。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 创建圣诞树弹窗 -->
+  <div class="modal" id="modal-create" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="create-title-label">
+      <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+      <h2 class="modal-title" id="create-title-label">创建我的圣诞树</h2>
+      <label class="field" for="create-title">标题</label>
+      <input class="input" id="create-title" type="text" maxlength="100" placeholder="比如：小明の圣诞树">
+      <label class="field" for="create-owner">昵称</label>
+      <input class="input" id="create-owner" type="text" maxlength="20" placeholder="你的名字（1-20 字）">
+      <label class="field">圣诞树</label>
+      <div class="picker" id="create-tree-picker" role="radiogroup" aria-label="选择圣诞树"></div>
+      <label class="field">树顶装饰</label>
+      <div class="picker" id="create-topper-picker" role="radiogroup" aria-label="选择树顶装饰"></div>
+      <button class="btn-primary" id="btn-create-submit" type="button">创建圣诞树</button>
+    </div>
+  </div>
+
+  <!-- 输入圣诞暗号弹窗 -->
+  <div class="modal" id="modal-code" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="code-title-label">
+      <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+      <h2 class="modal-title" id="code-title-label">输入圣诞暗号</h2>
+      <p class="modal-hint">输入创建者分享的 6 位暗号，进入对应的树</p>
+      <input class="input" id="code-input" type="text" maxlength="6" autocomplete="off" placeholder="6 位大写字母数字">
+      <button class="btn-primary" id="btn-code-submit" type="button">进入</button>
+    </div>
+  </div>
+
+  <script src="static/js/common/snow.js"></script>
+  <script src="static/js/common/christmas-assets.js"></script>
+  <script src="static/js/index/main.js"></script>
+</body>
+</html>
