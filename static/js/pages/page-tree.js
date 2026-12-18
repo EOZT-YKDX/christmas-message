@@ -328,29 +328,108 @@
       });
   }
 
+  function makeRand(seed) {
+    let s = seed >>> 0;
+    return function () {
+      s = (s * 9301 + 49297) % 233280;
+      return s / 233280;
+    };
+  }
+
+  function treeTitle() {
+    let t = (((treeData && treeData.title) || "圣诞树").trim() || "圣诞树");
+    if (t.length > 12) t = t.slice(0, 12) + "…";
+    return t;
+  }
+
+  function drawStar(ctx, cx, cy, outerR, innerR, points, color) {
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const ang = (Math.PI / points) * i - Math.PI / 2;
+      const x = cx + Math.cos(ang) * r;
+      const y = cy + Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
   function composeCard(stageCanvas) {
     const W = stageCanvas.width;
-    const qrSize = Math.round(W * 0.38);
-    const gap = Math.round(W * 0.06);
-    const lineH = Math.round(W * 0.05);
-    const footerH = gap + qrSize + gap + lineH + gap;
+    const title = treeTitle();
+    const CN = "'PingFang SC', 'Microsoft YaHei', sans-serif";
+
+    const headerH = Math.round(W * 0.3);
+    const qrSize = Math.round(W * 0.34);
+    const gap = Math.round(W * 0.05);
+    const footerH = Math.round(gap + qrSize + gap * 1.7 + W * 0.04 + gap);
 
     const canvas = document.createElement("canvas");
     canvas.width = W;
-    canvas.height = stageCanvas.height + footerH;
+    canvas.height = headerH + stageCanvas.height + footerH;
     const ctx = canvas.getContext("2d");
 
-    // 整体深绿底（与页面背景一致）
-    ctx.fillStyle = "#0b2522";
+    // 1. 渐变深绿底
+    const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    bg.addColorStop(0, "#0d2e28");
+    bg.addColorStop(0.5, "#0b2522");
+    bg.addColorStop(1, "#07201b");
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, canvas.height);
 
-    // 上方：真实圣诞树画面
-    ctx.drawImage(stageCanvas, 0, 0);
+    // 2. 背景雪花
+    const rand = makeRand(20261218);
+    const snowN = Math.round(W / 26);
+    for (let i = 0; i < snowN; i++) {
+      const sx = rand() * W;
+      const sy = rand() * canvas.height;
+      const sr = Math.max(1, W * 0.003 + rand() * W * 0.006);
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255," + (0.12 + rand() * 0.3).toFixed(2) + ")";
+      ctx.fill();
+    }
 
-    // 下方：二维码（白底圆角卡片）
+    // 3. 顶部标题区
+    const cx = W / 2;
+    const starY = headerH * 0.16;
+    drawStar(ctx, cx - W * 0.16, starY, W * 0.02, W * 0.008, 5, "#d2b579");
+    drawStar(ctx, cx + W * 0.16, starY, W * 0.02, W * 0.008, 5, "#d2b579");
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#f5f8f4";
+    ctx.font = "700 " + Math.round(W * 0.078) + "px " + CN;
+    ctx.fillText("圣诞快乐", cx, headerH * 0.42);
+
+    ctx.fillStyle = "#e6c98a";
+    ctx.font = "600 " + Math.round(W * 0.044) + "px " + CN;
+    ctx.fillText(title + " 的圣诞树", cx, headerH * 0.68);
+
+    // 金色分隔线 + 中心小星
+    const lineY = headerH * 0.9;
+    const lineW = W * 0.2;
+    ctx.strokeStyle = "rgba(210,181,121,0.55)";
+    ctx.lineWidth = Math.max(1, Math.round(W * 0.0022));
+    ctx.beginPath();
+    ctx.moveTo(cx - lineW, lineY);
+    ctx.lineTo(cx - W * 0.04, lineY);
+    ctx.moveTo(cx + W * 0.04, lineY);
+    ctx.lineTo(cx + lineW, lineY);
+    ctx.stroke();
+    drawStar(ctx, cx, lineY, W * 0.016, W * 0.006, 5, "#d2b579");
+
+    // 4. 圣诞树画面
+    ctx.drawImage(stageCanvas, 0, headerH);
+
+    // 5. 底部二维码
+    const footerTop = headerH + stageCanvas.height;
     const qrX = Math.round((W - qrSize) / 2);
-    const qrY = stageCanvas.height + gap;
-    const pad = Math.round(W * 0.03);
+    const qrY = footerTop + gap;
+    const pad = Math.round(W * 0.028);
     ctx.fillStyle = "#ffffff";
     roundRectPath(ctx, qrX - pad, qrY - pad, qrSize + pad * 2, qrSize + pad * 2, Math.round(W * 0.04));
     ctx.fill();
@@ -361,11 +440,22 @@
     }
 
     // 提示文字
-    ctx.fillStyle = "#f5f8f4";
-    ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
-    ctx.font = "600 " + Math.round(W * 0.042) + "px 'PingFang SC', 'Microsoft YaHei', sans-serif";
-    ctx.fillText("长按识别二维码，来挂祝福", W / 2, qrY + qrSize + gap + lineH * 0.72);
+    ctx.fillStyle = "#f5f8f4";
+    ctx.font = "600 " + Math.round(W * 0.04) + "px " + CN;
+    ctx.fillText("长按识别二维码，来挂祝福", cx, qrY + qrSize + gap + Math.round(W * 0.04));
+
+    // 底部英文祝福
+    ctx.fillStyle = "rgba(210,181,121,0.85)";
+    ctx.font = "italic 600 " + Math.round(W * 0.038) + "px Georgia, serif";
+    ctx.fillText("Merry Christmas", cx, footerTop + footerH - Math.round(W * 0.03));
+
+    // 6. 金色内边框
+    const m = Math.round(W * 0.024);
+    ctx.strokeStyle = "rgba(210,181,121,0.4)";
+    ctx.lineWidth = Math.max(1, Math.round(W * 0.003));
+    roundRectPath(ctx, m, m, W - m * 2, canvas.height - m * 2, Math.round(W * 0.05));
+    ctx.stroke();
 
     return canvas;
   }
@@ -388,8 +478,7 @@
   }
 
   function downloadCardCanvas(canvas) {
-    const title = (((treeData && treeData.title) || "圣诞树").trim() || "圣诞树");
-    const name = title + "的圣诞贺卡";
+    const name = treeTitle() + "的圣诞贺卡";
     if (canvas.toBlob) {
       canvas.toBlob(function (blob) {
         if (!blob) {
