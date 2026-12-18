@@ -37,6 +37,55 @@
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
+/* 品牌名弱化：字号稍小、字重降低 */
+.header .logo {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+/* 顶部栏操作区：管理主按钮与退出图标间距 */
+.header-actions {
+  gap: 14px;
+}
+
+/* 右上角退出：纯 × 图标按钮，无背景无边框，padding 扩大热区 */
+.btn-exit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  margin: 0;
+  background: none;
+  border: none;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  text-decoration: none;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.btn-exit:hover,
+.btn-exit:active {
+  color: #fff;
+}
+
+.btn-exit:active {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.btn-exit:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
+}
+
+.btn-exit__icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
 /* 顶部栏与全屏背景融合：半透明渐变向下渐隐，去掉硬边与整块模糊造成的割裂 */
 .header {
   background: linear-gradient(
@@ -633,7 +682,7 @@
   }
 
   .header .logo {
-    font-size: 16px;
+    font-size: 14px;
   }
 
   .header .logo-icon {
@@ -645,6 +694,10 @@
     height: 32px;
     padding: 0 14px;
     font-size: 13px;
+  }
+
+  .btn-exit {
+    padding: 10px;
   }
 
   .tree-page {

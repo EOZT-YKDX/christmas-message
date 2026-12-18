@@ -975,7 +975,7 @@
       ownerHint.hidden = false;
       btnManage.hidden = false;
       stage.style.cursor = "default";
-      subtitleEl.textContent = "管理你独一无二的圣诞树，让他更加完美。";
+      subtitleEl.textContent = "装点独属你的星河，收下满枝温暖祝愿";
     } else {
       composer.hidden = false;
       ownerHint.hidden = true;
