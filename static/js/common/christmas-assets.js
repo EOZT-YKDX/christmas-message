@@ -68,7 +68,7 @@
     { key: "velvet", name: "天鹅绒" }
   ];
 
-  // 6 款场景背景（与 advent/themes/ 目录一致）
+  // 6 款场景背景（与 themes/ 目录一致）
   var BACKGROUNDS = [
     { key: "snow-village", name: "雪村" },
     { key: "fireplace", name: "壁炉" },
@@ -81,8 +81,8 @@
   function ornamentSrc(key) { return BASE + "ornaments/ornament-" + key + ".webp"; }
   function topperSrc(key) { return BASE + "toppers/topper-" + key + ".webp"; }
   function treeSrc(key) { return BASE + "trees/tree-" + key + ".webp"; }
-  function backgroundSrc(key) { return BASE + "advent/themes/" + key + ".webp"; }
-  function backgroundThumbSrc(key) { return BASE + "advent/themes/" + key + "-thumb.webp"; }
+  function backgroundSrc(key) { return BASE + "themes/" + key + ".webp"; }
+  function backgroundThumbSrc(key) { return BASE + "themes/" + key + "-thumb.webp"; }
 
   function findByKey(list, key) {
     for (var i = 0; i < list.length; i++) {

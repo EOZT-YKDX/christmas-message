@@ -41,7 +41,7 @@ const TOPPER_TYPES = new Set([
     "poinsettia", "santa-hat", "snowflake", "star"
 ]);
 
-// 场景背景白名单（6 款，与 advent/themes/ 资源目录一致）
+// 场景背景白名单（6 款，与 themes/ 资源目录一致）
 const BACKGROUND_TYPES = new Set([
     "snow-village", "fireplace", "gingerbread", "midnight-gold",
     "aurora-globe", "nutcracker-theatre"
