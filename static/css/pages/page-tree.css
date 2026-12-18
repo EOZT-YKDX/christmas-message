@@ -129,8 +129,8 @@
 .ornament,
 .ghost {
   position: absolute;
-  /* 挂件尺寸随树框宽度等比缩放（512 宽画布中约 56px，与碰撞半径匹配） */
-  width: 11cqw;
+  /* 挂件尺寸随树框宽度等比缩放（512 宽画布中约 72px，与碰撞半径匹配） */
+  width: 14cqw;
   transform: translate(-50%, -50%);
 }
 
@@ -143,7 +143,7 @@
 
 .ornament-fallback {
   display: none;
-  font-size: 11cqw;
+  font-size: 14cqw;
   line-height: 1;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }

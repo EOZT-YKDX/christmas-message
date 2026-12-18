@@ -39,7 +39,7 @@
   // 单棵树最多挂件数：超过则自动启用下一棵树
   const MAX_ORNAMENTS_PER_TREE = 12;
   // 挂件碰撞半径（512x800 画布像素），避免后挂覆盖先挂
-  const ORNAMENT_RADIUS = 28;
+  const ORNAMENT_RADIUS = 36;
   // 祝福墙默认只展示最新的前几条，其余折叠
   const WALL_PREVIEW_LIMIT = 5;
 
