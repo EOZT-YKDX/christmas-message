@@ -3,7 +3,8 @@
  * POST /api/login
  * 入参：title（树名称）、password（用户创建树时设置的密码）
  * 返回：slug 与 owner_token（进入自己的圣诞树管理面板）
- * 安全：按 IP 哈希限流，防止密码暴力枚举；不泄露「树名称是否存在」
+ * 安全：按 IP 哈希限流，防止密码暴力枚举
+ * 提示：区分「树名称不存在」与「密码错误」，引导用户正确操作
  */
 
 function json(data, status) {
@@ -89,20 +90,23 @@ export async function onRequestPost({ request, env }) {
         "SELECT slug, owner_token, password FROM trees WHERE title = ?1 ORDER BY created_at DESC"
     ).bind(title).all();
 
-    if (rows.results && rows.results.length > 0) {
-        for (const tree of rows.results) {
-            const parts = String(tree.password || "").split(":");
-            if (parts.length !== 2) continue;
-            const calc = await hashPassword(password, parts[0]);
-            if (calc === parts[1]) {
-                return json({
-                    ok: true,
-                    data: { slug: tree.slug, owner_token: tree.owner_token }
-                });
-            }
+    // 树名称不存在：明确提示，引导用户去创建
+    if (!rows.results || rows.results.length === 0) {
+        return json({ ok: false, error: "您寻找的圣诞树不存在，快去创建一棵吧" }, 404);
+    }
+
+    for (const tree of rows.results) {
+        const parts = String(tree.password || "").split(":");
+        if (parts.length !== 2) continue;
+        const calc = await hashPassword(password, parts[0]);
+        if (calc === parts[1]) {
+            return json({
+                ok: true,
+                data: { slug: tree.slug, owner_token: tree.owner_token }
+            });
         }
     }
 
-    // 不区分「树名不存在」与「密码错误」，避免枚举树名
-    return json({ ok: false, error: "树名称或密码不正确" }, 404);
+    // 树名称存在但密码不匹配
+    return json({ ok: false, error: "密码错误" }, 401);
 }

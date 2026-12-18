@@ -162,7 +162,7 @@
       } catch (e) {}
       location.href = "tree.html?slug=" + encodeURIComponent(data.slug);
     } catch (err) {
-      toast(err.message || "树名称或密码不正确");
+      toast(err.message || "登录失败");
       setLoginLoading(false);
     }
   }
