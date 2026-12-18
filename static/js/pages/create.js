@@ -76,6 +76,7 @@
     currentStep: 1,
     ownerName: "",        // 第 1 步：树名（也会作为创建者昵称提交）
     nameTaken: false,     // 第 1 步：名称是否已被占用（实时检测）
+    nameChecked: false,   // 第 1 步：名称是否已完成可用性检测（检测通过前禁用下一步）
     treeStyle: "classic", // 第 2 步：树型 id（默认与首页一致的经典/默认树）
     selectedTopper: "star", // 第 3 步：树顶装饰 key
     selectedBackground: "snow-village", // 第 4 步：场景背景 key
@@ -127,7 +128,7 @@
   function updateNext() {
     var disabled = false;
     if (state.currentStep === 1) {
-      disabled = els.nameInput.value.trim() === "" || state.nameTaken;
+      disabled = els.nameInput.value.trim() === "" || state.nameTaken || !state.nameChecked;
     } else if (state.currentStep === STEP_TOTAL) {
       disabled = !validPassword();
     }
@@ -185,6 +186,7 @@
 
     if (!name) {
       state.nameTaken = false;
+      state.nameChecked = false;
       setNameError("");
       updateNext();
       return;
@@ -196,6 +198,7 @@
         .then(function (data) {
           if (seq !== nameCheckSeq) return; // 忽略过期响应
           state.nameTaken = !!data.exists;
+          state.nameChecked = !data.exists;
           setNameError(state.nameTaken ? "这个名字已经有人用了，换一个吧" : "");
           updateNext();
         })
@@ -203,6 +206,7 @@
           if (seq !== nameCheckSeq) return;
           // 检测失败不阻塞用户，交给后端创建时兜底
           state.nameTaken = false;
+          state.nameChecked = true;
           setNameError("");
           updateNext();
         });
@@ -212,6 +216,8 @@
   els.nameInput.addEventListener("input", function () {
     updateCount();
     setNameError(""); // 名称已变，旧的重名提示立即失效
+    state.nameTaken = false;
+    state.nameChecked = false; // 名称变化后需重新检测，通过前禁用下一步
     updateNext();
     checkName();
   });

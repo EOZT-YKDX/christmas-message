@@ -72,7 +72,7 @@
 .create-progress__bar {
   display: flex;
   gap: 6px;
-  width: 108px;
+  width: 200px;
 }
 
 .create-progress__seg {
