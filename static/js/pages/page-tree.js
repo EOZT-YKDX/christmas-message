@@ -689,6 +689,9 @@
       const li = document.createElement("li");
       li.className = "wall-item";
 
+      const row = document.createElement("div");
+      row.className = "wall-item__row";
+
       const icon = document.createElement("span");
       icon.className = "wall-icon";
       const src = ORNAMENT_IMG[o.ornament_type];
@@ -716,9 +719,43 @@
       time.className = "wall-time";
       time.textContent = formatWallTime(o.created_at);
 
-      li.appendChild(icon);
-      li.appendChild(name);
-      li.appendChild(time);
+      row.appendChild(icon);
+      row.appendChild(name);
+      row.appendChild(time);
+      li.appendChild(row);
+
+      // 祝福语：公开可见（或树主）时后端会返回 message，点击卡片展开查看
+      const message = (o.message || "").trim();
+      if (message) {
+        const text = document.createElement("p");
+        text.className = "wall-message";
+        text.textContent = message;
+        li.appendChild(text);
+
+        const chevron = document.createElement("span");
+        chevron.className = "icon wall-chevron";
+        chevron.setAttribute("aria-hidden", "true");
+        chevron.textContent = "expand_more";
+        row.appendChild(chevron);
+
+        li.classList.add("is-revealable");
+        li.setAttribute("role", "button");
+        li.setAttribute("tabindex", "0");
+        li.setAttribute("aria-expanded", "false");
+
+        const toggle = function () {
+          const open = li.classList.toggle("is-open");
+          li.setAttribute("aria-expanded", open ? "true" : "false");
+        };
+        li.addEventListener("click", toggle);
+        li.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggle();
+          }
+        });
+      }
+
       wallList.appendChild(li);
     });
 

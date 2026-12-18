@@ -55,6 +55,8 @@
   aspect-ratio: 512 / 800;
   z-index: 1;
   isolation: isolate;
+  /* 以树框宽度为尺寸容器，让挂件大小随树等比缩放 */
+  container-type: inline-size;
 }
 
 /* 全屏场景背景层：覆盖整个视口，位于默认深绿颗粒背景之上、所有内容之下 */
@@ -127,19 +129,21 @@
 .ornament,
 .ghost {
   position: absolute;
+  /* 挂件尺寸随树框宽度等比缩放（512 宽画布中约 56px，与碰撞半径匹配） */
+  width: 11cqw;
   transform: translate(-50%, -50%);
 }
 
 .ornament-img {
   display: block;
-  width: clamp(38px, 4.5vw, 60px);
+  width: 100%;
   height: auto;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
 
 .ornament-fallback {
   display: none;
-  font-size: clamp(38px, 4.5vw, 60px);
+  font-size: 11cqw;
   line-height: 1;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
@@ -328,13 +332,65 @@
 
 .wall-item {
   display: flex;
-  gap: 12px;
-  align-items: center;
+  flex-direction: column;
+  gap: 8px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow);
   padding: 12px 14px;
+}
+
+.wall-item__row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* 含祝福语的卡片可点击展开查看 */
+.wall-item.is-revealable {
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wall-item.is-revealable:hover,
+.wall-item.is-revealable:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.wall-chevron {
+  flex: 0 0 auto;
+  display: none;
+  color: var(--faint);
+  font-size: 20px;
+  transition: transform 0.2s ease;
+}
+
+.wall-item.is-revealable .wall-chevron {
+  display: inline-block;
+}
+
+.wall-item.is-open .wall-chevron {
+  transform: rotate(180deg);
+}
+
+.wall-message {
+  display: none;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--card-2);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: break-word;
+  white-space: pre-wrap;
+  text-align: left;
+}
+
+.wall-item.is-open .wall-message {
+  display: block;
 }
 
 .wall-icon {
