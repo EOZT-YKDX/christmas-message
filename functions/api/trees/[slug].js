@@ -1,7 +1,7 @@
 /**
  * 圣诞树接口：查询 / 修改
  * GET   /api/trees/[slug] —— 树信息 + 可见挂件列表（不含 secret_code / owner_token）
- * PATCH /api/trees/[slug] —— 凭 owner_token 改标题或隐藏留言
+ * PATCH /api/trees/[slug] —— 凭 owner_token 修改样式或隐藏留言（树名创建后不可修改）
  */
 
 function json(data, status) {
@@ -76,10 +76,12 @@ export async function onRequestGet({ request, env, params }) {
             "FROM ornaments WHERE tree_id = ?1 ORDER BY created_at ASC"
         ).bind(tree.id).all();
         ornaments = res.results;
-    } else if (!tree.hide_messages) {
-        // 树被隐藏留言时不返回挂件列表
+    } else {
+        // 非所有者：仅返回可见挂件；hide_messages=1（仅自己可见）时隐藏祝福语内容，
+        // 但仍返回挂件与昵称，让访客能看到装饰物和谁留言了（message 置空）
+        const messageCol = tree.hide_messages ? "'' AS message" : "message";
         const res = await env.DB.prepare(
-            "SELECT id, nickname, message, ornament_type, x_percent, y_percent, created_at " +
+            "SELECT id, nickname, " + messageCol + ", ornament_type, x_percent, y_percent, created_at " +
             "FROM ornaments WHERE tree_id = ?1 AND status = 'visible' ORDER BY created_at ASC"
         ).bind(tree.id).all();
         ornaments = res.results;
@@ -117,15 +119,6 @@ export async function onRequestPatch({ request, env, params }) {
     const updates = [];
     const values = [];
 
-    if (body.title !== undefined) {
-        const title = sanitizeText(body.title);
-        if (!title || title.length > 100) {
-            return json({ ok: false, error: "标题不能为空且不超过 100 字" }, 400);
-        }
-        updates.push("title = ?" + (updates.length + 1));
-        values.push(title);
-    }
-
     if (body.hide_messages !== undefined) {
         updates.push("hide_messages = ?" + (updates.length + 1));
         values.push(body.hide_messages ? 1 : 0);
@@ -160,7 +153,7 @@ export async function onRequestPatch({ request, env, params }) {
     }
 
     if (updates.length === 0) {
-        return json({ ok: false, error: "没有可更新的字段（title / hide_messages / tree_type / topper_type / background_type）" }, 400);
+        return json({ ok: false, error: "没有可更新的字段（hide_messages / tree_type / topper_type / background_type）" }, 400);
     }
 
     updates.push("updated_at = ?" + (updates.length + 1));

@@ -533,6 +533,9 @@
   function buildOrnament(type) {
     const wrap = document.createElement("div");
     wrap.className = "ornament";
+    // 每件挂件错开摇晃的相位与快慢，避免整齐划一
+    wrap.style.setProperty("--sway-delay", (Math.random() * -4).toFixed(2) + "s");
+    wrap.style.setProperty("--sway-duration", (3 + Math.random() * 1.4).toFixed(2) + "s");
     fillOrnamentVisual(wrap, type);
     return wrap;
   }
@@ -650,7 +653,7 @@
     treeOrnaments().forEach(function (o) {
       const el = buildOrnament(o.ornament_type);
       placeOrnament(el, o.x_percent, o.y_percent);
-      el.title = o.nickname + "：" + o.message;
+      el.title = o.message ? (o.nickname + "：" + o.message) : (o.nickname || "");
       layer.appendChild(el);
     });
   }
@@ -958,11 +961,13 @@
       ownerHint.hidden = false;
       btnManage.hidden = false;
       stage.style.cursor = "default";
+      subtitleEl.textContent = "管理你独一无二的圣诞树，让他更加完美。";
     } else {
       composer.hidden = false;
       ownerHint.hidden = true;
       btnManage.hidden = true;
       stage.style.cursor = "";
+      subtitleEl.textContent = "写下想说的话，把这份祝福轻轻挂在树上。";
     }
   }
 
@@ -1077,12 +1082,6 @@
   }
 
   async function saveOwnerSettings() {
-    const title = ownerTitleInput.value.trim();
-    if (!title) {
-      toast("树名不能为空");
-      ownerTitleInput.focus();
-      return;
-    }
     ownerSaveBtn.disabled = true;
     ownerSaveBtn.textContent = "保存中…";
     try {
@@ -1091,7 +1090,6 @@
         headers: ownerHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           owner_token: getOwnerToken(),
-          title: title,
           tree_type: ownerTreeType.value || treeData.tree_type,
           topper_type: ownerTopperType.value || treeData.topper_type,
           background_type: ownerBgType.value,
@@ -1116,7 +1114,7 @@
     fillSelect(ownerTreeType, CHRISTMAS ? CHRISTMAS.TREES : [], "选择树型");
     fillSelect(ownerTopperType, CHRISTMAS ? CHRISTMAS.TOPPERS : [], "选择树顶饰");
     fillSelect(ownerBgType, CHRISTMAS ? CHRISTMAS.BACKGROUNDS : [], "无背景");
-    ownerTitleInput.value = treeData.title || "";
+    ownerTitleInput.textContent = treeData.title || "";
     ownerTreeType.value = treeData.tree_type || "";
     ownerTopperType.value = treeData.topper_type || "";
     ownerBgType.value = treeData.background_type || "";

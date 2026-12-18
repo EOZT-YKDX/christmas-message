@@ -171,6 +171,23 @@
   }
 }
 
+/* 挂件轻微左右摇晃（绕顶部悬挂点，形似被风吹动；ghost 放置预览不参与） */
+.ornament .ornament-img,
+.ornament .ornament-fallback {
+  transform-origin: 50% -12%;
+  animation: sway var(--sway-duration, 3.4s) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
 /* ---------- 树列与树选择器 ---------- */
 .tree-column {
   display: flex;
@@ -574,7 +591,9 @@
   }
 
   .ghost.show,
-  .ornament.pop {
+  .ornament.pop,
+  .ornament .ornament-img,
+  .ornament .ornament-fallback {
     animation: none;
   }
 
@@ -696,6 +715,14 @@
   margin: -6px 0 0;
   font-size: 12px;
   color: var(--text-dim);
+}
+
+.owner-title-static {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  word-break: break-word;
 }
 
 .owner-orn-list {
