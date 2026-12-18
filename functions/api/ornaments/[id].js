@@ -62,6 +62,19 @@ export async function onRequestPatch({ request, env, params }) {
         return json({ ok: false, error: "status 仅支持 visible / hidden" }, 400);
     }
 
+    // 可选坐标更新：恢复隐藏挂件时若原位置已被占用，可同时迁移到新空位
+    if (body.x_percent != null || body.y_percent != null) {
+        const x = Number(body.x_percent);
+        const y = Number(body.y_percent);
+        if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 100 || y < 0 || y > 100) {
+            return json({ ok: false, error: "x_percent / y_percent 需为 0-100 的数字" }, 400);
+        }
+        await env.DB.prepare(
+            "UPDATE ornaments SET status = ?1, x_percent = ?2, y_percent = ?3 WHERE id = ?4"
+        ).bind(status, x, y, id).run();
+        return json({ ok: true, data: { id, status, x_percent: x, y_percent: y } });
+    }
+
     await env.DB.prepare(
         "UPDATE ornaments SET status = ?1 WHERE id = ?2"
     ).bind(status, id).run();

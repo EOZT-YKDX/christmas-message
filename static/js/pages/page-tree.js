@@ -574,10 +574,10 @@
     return list.some(function (o) { return overlaps(pos, o); });
   }
 
-  // 在当前树内寻找一个不遮挡已挂挂件的位置（优先原位置，其次向外螺旋搜索）
-  function findFreePosition(xPct, yPct) {
+  // 在给定挂件集合中寻找一个不遮挡的位置（优先原位置，其次向外螺旋搜索）
+  function findFreePositionAmong(xPct, yPct, list) {
     const pos = clampToTree(xPct, yPct);
-    const current = treeOrnaments().map(function (o) { return { x: o.x_percent, y: o.y_percent }; });
+    const current = list.map(function (o) { return { x: o.x_percent, y: o.y_percent }; });
     if (!anyOverlap(pos, current)) return pos;
     const step = ORNAMENT_RADIUS;
     const maxR = ORNAMENT_RADIUS * 4;
@@ -591,6 +591,11 @@
       }
     }
     return pos;
+  }
+
+  // 在当前树内寻找一个不遮挡已挂挂件的位置（优先原位置，其次向外螺旋搜索）
+  function findFreePosition(xPct, yPct) {
+    return findFreePositionAmong(xPct, yPct, treeOrnaments());
   }
 
   function selectPosition(x, y) {
@@ -926,6 +931,12 @@
       nicknameEl.focus();
       return;
     }
+    // 本棵树上已存在该昵称时提示换一个（隐藏挂件不计入，名字已释放）
+    if (treeOrnaments().some(function (o) { return o.nickname === nickname; })) {
+      toast("这个名字已经有人用了，换一个吧");
+      nicknameEl.focus();
+      return;
+    }
     if (!message) {
       toast("请填写祝福语");
       messageEl.focus();
@@ -1075,11 +1086,25 @@
     const next = o.status === "hidden" ? "visible" : "hidden";
     btn.disabled = true;
     try {
+      const patch = { status: next };
+      // 恢复隐藏挂件时，若原位置已被新的可见挂件占用，则迁移到不重叠的空位
+      if (next === "visible" && anyOverlap(
+        { x: o.x_percent, y: o.y_percent },
+        ornaments.map(function (v) { return { x: v.x_percent, y: v.y_percent }; })
+      )) {
+        const free = findFreePositionAmong(o.x_percent, o.y_percent, ornaments);
+        patch.x_percent = free.x;
+        patch.y_percent = free.y;
+      }
       await api("/api/ornaments/" + o.id, {
         method: "PATCH",
         headers: ownerHeaders({ "Content-Type": "application/json" }),
-        body: JSON.stringify({ status: next })
+        body: JSON.stringify(patch)
       });
+      if (patch.x_percent != null) {
+        o.x_percent = patch.x_percent;
+        o.y_percent = patch.y_percent;
+      }
       o.status = next;
       toast(next === "hidden" ? "已隐藏该祝福" : "已恢复该祝福");
       syncVisibleOrnaments();
