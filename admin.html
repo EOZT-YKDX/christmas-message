@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="独属于你的圣诞树 · 管理后台">
+  <title>管理后台 · 独属于你的圣诞树</title>
+  <link rel="icon" href="https://fileassets.us.ci/file/christmas/toppers/topper-star.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/common/base.css">
+  <link rel="stylesheet" href="static/css/pages/page-admin.css">
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <header class="header">
+    <a class="logo" href="index.html">
+      <img class="logo-icon" src="https://fileassets.us.ci/file/christmas/trees/tree-forest.webp" alt="" aria-hidden="true">
+      <span>独属于你的圣诞树</span>
+    </a>
+  </header>
+
+  <main class="admin-page" id="admin-page">
+    <section class="admin-login" id="admin-login">
+      <h1 class="title">管理后台</h1>
+      <p class="subtitle">输入管理密钥进入后台，统一管理所有圣诞树。</p>
+      <div class="admin-login__form">
+        <input class="input" id="admin-key-input" type="password" placeholder="管理密钥（ADMIN_API_KEY）" autocomplete="off">
+        <button class="btn-primary" id="admin-login-btn" type="button">进入后台</button>
+      </div>
+      <p class="admin-login__hint" id="admin-login-hint" hidden></p>
+    </section>
+
+    <section class="admin-console" id="admin-console" hidden>
+      <div class="admin-toolbar">
+        <h1 class="admin-toolbar__title">所有圣诞树</h1>
+        <div class="admin-toolbar__actions">
+          <button class="btn-secondary" id="admin-refresh" type="button">刷新</button>
+          <button class="btn-secondary" id="admin-logout" type="button">退出</button>
+        </div>
+      </div>
+      <ul class="admin-tree-list" id="admin-tree-list"></ul>
+    </section>
+  </main>
+
+  <div class="admin-detail" id="admin-detail" hidden>
+    <div class="admin-detail__backdrop" id="admin-detail-backdrop"></div>
+    <div class="admin-detail__card" role="dialog" aria-modal="true" aria-label="管理圣诞树">
+      <div class="admin-detail__head">
+        <h2 class="admin-detail__title" id="admin-detail-title">管理圣诞树</h2>
+        <button class="admin-detail__close" id="admin-detail-close" type="button" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="admin-detail__body">
+        <section class="admin-section">
+          <h3 class="admin-section__title">基本信息与样式</h3>
+          <label class="field" for="admin-title">树名</label>
+          <input class="input" id="admin-title" type="text" maxlength="100">
+
+          <label class="field" for="admin-tree-type">圣诞树样式</label>
+          <select class="input" id="admin-tree-type"></select>
+
+          <label class="field" for="admin-topper-type">树顶装饰</label>
+          <select class="input" id="admin-topper-type"></select>
+
+          <label class="field" for="admin-bg-type">场景背景</label>
+          <select class="input" id="admin-bg-type"></select>
+
+          <button class="btn-primary" id="admin-save" type="button">保存修改</button>
+        </section>
+
+        <section class="admin-section">
+          <h3 class="admin-section__title">祝福管理</h3>
+          <ul class="admin-orn-list" id="admin-orn-list"></ul>
+        </section>
+
+        <section class="admin-section admin-section--danger">
+          <h3 class="admin-section__title">危险操作</h3>
+          <button class="btn-danger" id="admin-delete-tree" type="button">删除整棵树</button>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="static/js/common/snow.js"></script>
+  <script src="static/js/common/christmas-assets.js"></script>
+  <script src="static/js/pages/page-admin.js"></script>
+</body>
+</html>

@@ -58,9 +58,26 @@ export async function onRequestGet({ request, env, params }) {
         return json({ ok: false, error: "圣诞树不存在" }, 404);
     }
 
-    // 树被隐藏留言时不返回挂件列表
+    // 判断访问者是否为树所有者：前端携带 X-Owner-Token 请求头校验，不落 URL、不落日志
+    const ownerToken = String(request.headers.get("X-Owner-Token") || "");
+    let isOwner = false;
+    if (ownerToken) {
+        const auth = await env.DB.prepare(
+            "SELECT owner_token FROM trees WHERE slug = ?1"
+        ).bind(slug).first();
+        isOwner = !!(auth && auth.owner_token === ownerToken);
+    }
+
     let ornaments = [];
-    if (!tree.hide_messages) {
+    if (isOwner) {
+        // 所有者可见全部挂件（含隐藏），便于管理
+        const res = await env.DB.prepare(
+            "SELECT id, nickname, message, ornament_type, x_percent, y_percent, status, created_at " +
+            "FROM ornaments WHERE tree_id = ?1 ORDER BY created_at ASC"
+        ).bind(tree.id).all();
+        ornaments = res.results;
+    } else if (!tree.hide_messages) {
+        // 树被隐藏留言时不返回挂件列表
         const res = await env.DB.prepare(
             "SELECT id, nickname, message, ornament_type, x_percent, y_percent, created_at " +
             "FROM ornaments WHERE tree_id = ?1 AND status = 'visible' ORDER BY created_at ASC"
@@ -68,7 +85,7 @@ export async function onRequestGet({ request, env, params }) {
         ornaments = res.results;
     }
 
-    return json({ ok: true, data: { ...tree, ornaments } });
+    return json({ ok: true, data: { ...tree, is_owner: isOwner, ornaments } });
 }
 
 export async function onRequestPatch({ request, env, params }) {
@@ -81,7 +98,8 @@ export async function onRequestPatch({ request, env, params }) {
         return json({ ok: false, error: "请求格式错误" }, 400);
     }
 
-    const ownerToken = String(body.owner_token || "");
+    // owner_token 可从请求体或 X-Owner-Token 请求头携带
+    const ownerToken = String(body.owner_token || request.headers.get("X-Owner-Token") || "");
     if (!ownerToken) {
         return json({ ok: false, error: "缺少 owner_token" }, 401);
     }
