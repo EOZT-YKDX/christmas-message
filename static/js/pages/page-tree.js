@@ -620,6 +620,14 @@
   function renderTreeSelector() {
     clearEl(selector);
     const count = treeCount();
+    // 单棵树：以弱化的祝福数量小胶囊替代「第 1 棵」索引标签；多棵树仍保留切换
+    if (count <= 1) {
+      const pill = document.createElement("span");
+      pill.className = "tree-count";
+      pill.textContent = "已挂 " + ornaments.length + " 个祝福";
+      selector.appendChild(pill);
+      return;
+    }
     for (let i = 0; i < count; i++) {
       const b = document.createElement("button");
       b.type = "button";
@@ -780,6 +788,12 @@
 
   // ---------- 挂件类型选择器 ----------
   function initPicker() {
+    // 挂件网格上方的小标题「选择一个挂件」
+    const heading = document.createElement("h2");
+    heading.className = "composer-label";
+    heading.textContent = "选择一个挂件";
+    picker.before(heading);
+
     ORNAMENT_TYPES.forEach(function (type) {
       const b = document.createElement("button");
       b.type = "button";
