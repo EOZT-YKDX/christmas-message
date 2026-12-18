@@ -291,6 +291,14 @@
       }
     });
 
+    // 场景背景（background-image）同样临时替换为同源代理
+    const scene = $("tree-scene");
+    const sceneBg = scene && scene.dataset.bgUrl;
+    const sceneProxyUrl = sceneBg && sceneBg.indexOf(CDN_PREFIX) === 0 ? proxyImageUrl(sceneBg) : null;
+    if (scene && sceneProxyUrl) {
+      scene.style.backgroundImage = 'url("' + sceneProxyUrl + '")';
+    }
+
     const restore = function () {
       imgs.forEach(function (img) {
         const original = img.dataset.originalSrc;
@@ -299,10 +307,26 @@
           delete img.dataset.originalSrc;
         }
       });
+      if (scene && scene.dataset.bgUrl) {
+        scene.style.backgroundImage = 'url("' + scene.dataset.bgUrl + '")';
+      }
     };
 
     // 2. 截取圣诞树画面，再在正下方拼接对应的二维码
     waitImagesLoaded(imgs)
+      .then(function () {
+        // 预加载背景图，确保 html2canvas 渲染时资源已就绪
+        return new Promise(function (resolve) {
+          if (!sceneProxyUrl) {
+            resolve();
+            return;
+          }
+          const probe = new Image();
+          probe.onload = function () { resolve(); };
+          probe.onerror = function () { resolve(); };
+          probe.src = sceneProxyUrl;
+        });
+      })
       .then(function () {
         return html2canvas(stage, {
           scale: 2,
@@ -787,11 +811,14 @@
 
     const scene = $("tree-scene");
     if (backgroundType && CHRISTMAS.backgroundSrc) {
-      scene.src = CHRISTMAS.backgroundSrc(backgroundType);
+      const url = CHRISTMAS.backgroundSrc(backgroundType);
+      scene.dataset.bgUrl = url;
+      scene.style.backgroundImage = 'url("' + url + '")';
       scene.hidden = false;
     } else {
       scene.hidden = true;
-      scene.removeAttribute("src");
+      scene.style.backgroundImage = "";
+      delete scene.dataset.bgUrl;
     }
   }
 
