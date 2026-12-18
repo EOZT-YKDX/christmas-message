@@ -143,12 +143,19 @@
     btn.textContent = on ? "进入中…" : "进入";
   }
 
+  function showLoginError(msg) {
+    const el = document.getElementById("login-error");
+    el.textContent = msg || "";
+    el.hidden = !msg;
+  }
+
   async function login() {
     const title = document.getElementById("login-name").value.trim();
     const password = document.getElementById("login-password").value;
-    if (!title) { toast("请输入圣诞树名称"); return; }
-    if (!password) { toast("请输入圣诞树密码"); return; }
+    if (!title) { showLoginError("请输入圣诞树名称"); return; }
+    if (!password) { showLoginError("请输入圣诞树密码"); return; }
 
+    showLoginError("");
     setLoginLoading(true);
     try {
       const data = await api("/api/login", {
@@ -162,7 +169,7 @@
       } catch (e) {}
       location.href = "tree.html?slug=" + encodeURIComponent(data.slug);
     } catch (err) {
-      toast(err.message || "登录失败");
+      showLoginError(err.message || "登录失败");
       setLoginLoading(false);
     }
   }
@@ -339,6 +346,7 @@
   });
   document.getElementById("btn-enter-code").addEventListener("click", function () {
     openModal("modal-login");
+    showLoginError("");
   });
   document.getElementById("btn-create-submit").addEventListener("click", createTree);
   document.getElementById("btn-login-submit").addEventListener("click", login);
@@ -362,6 +370,12 @@
   });
   document.getElementById("login-password").addEventListener("keydown", function (e) {
     if (e.key === "Enter") login();
+  });
+  document.getElementById("login-name").addEventListener("input", function () {
+    showLoginError("");
+  });
+  document.getElementById("login-password").addEventListener("input", function () {
+    showLoginError("");
   });
 
   // ESC 关闭弹窗

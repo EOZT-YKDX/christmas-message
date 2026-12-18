@@ -484,6 +484,17 @@ body {
   color: var(--text-dim);
 }
 
+.modal-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #ff9b9b;
+}
+
+.modal-error[hidden] {
+  display: none;
+}
+
 /* ---------- 表单控件（首页与留言页共用） ---------- */
 .field {
   font-size: 13px;
