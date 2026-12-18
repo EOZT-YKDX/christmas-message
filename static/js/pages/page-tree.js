@@ -222,220 +222,119 @@
     }
   }
 
-  // ---------- 贺卡下载 ----------
-  const CARD_FONT = '"PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif';
+  // ---------- 贺卡截图下载（截取用户自己的圣诞树页面） ----------
+  const CDN_PREFIX = "https://fileassets.us.ci/";
 
-  function roundRectPath(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
+  function proxyImageUrl(src) {
+    return "/api/proxy-image?url=" + encodeURIComponent(src);
   }
 
-  function drawCardSnow(ctx, W, H) {
-    let seed = 20241225;
-    function rand() {
-      seed = (seed * 1103515245 + 12345) % 2147483648;
-      return seed / 2147483648;
-    }
-    for (let i = 0; i < 70; i += 1) {
-      const x = rand() * W;
-      const y = rand() * H;
-      const r = 1 + rand() * 2.6;
-      ctx.fillStyle = "rgba(255,255,255," + (0.2 + rand() * 0.45).toFixed(2) + ")";
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  function collectCdnImages() {
+    const root = $("tree-page") || document;
+    const list = root.querySelectorAll('img[src^="' + CDN_PREFIX + '"]');
+    return Array.prototype.slice.call(list);
   }
 
-  function drawCardStar(ctx, cx, cy, r) {
-    ctx.save();
-    ctx.fillStyle = "#ffd84d";
-    ctx.strokeStyle = "#e0a92e";
-    ctx.lineWidth = 3;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    for (let i = 0; i < 10; i += 1) {
-      const rad = i % 2 === 0 ? r : r * 0.45;
-      const ang = -Math.PI / 2 + (i * Math.PI) / 5;
-      const x = cx + Math.cos(ang) * rad;
-      const y = cy + Math.sin(ang) * rad;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawCardTree(ctx, cx) {
-    // 树干
-    ctx.fillStyle = "#6b4423";
-    ctx.fillRect(cx - 20, 498, 40, 66);
-
-    // 雪地
-    ctx.fillStyle = "#eef4f0";
-    ctx.beginPath();
-    ctx.ellipse(cx, 572, 252, 24, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 三层树冠
-    const layers = [
-      { apexY: 318, baseY: 566, halfW: 224, color: "#1f6b39" },
-      { apexY: 238, baseY: 474, halfW: 172, color: "#2a8a4a" },
-      { apexY: 150, baseY: 378, halfW: 122, color: "#39a95c" }
-    ];
-    for (let i = 0; i < layers.length; i += 1) {
-      const l = layers[i];
-      ctx.fillStyle = l.color;
-      ctx.beginPath();
-      ctx.moveTo(cx, l.apexY);
-      ctx.lineTo(cx - l.halfW, l.baseY);
-      ctx.lineTo(cx + l.halfW, l.baseY);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // 装饰球
-    const orns = [
-      { x: 0, y: 195, c: "#e8482f", r: 8 },
-      { x: -26, y: 220, c: "#f2c94c", r: 7 },
-      { x: 28, y: 206, c: "#3fa9f5", r: 7 },
-      { x: -55, y: 285, c: "#f2c94c", r: 8 },
-      { x: 55, y: 295, c: "#e8482f", r: 8 },
-      { x: 0, y: 330, c: "#3fa9f5", r: 8 },
-      { x: -90, y: 380, c: "#e8482f", r: 9 },
-      { x: 90, y: 400, c: "#f2c94c", r: 9 },
-      { x: 0, y: 440, c: "#3fa9f5", r: 8 },
-      { x: -46, y: 480, c: "#ffffff", r: 8 },
-      { x: 50, y: 470, c: "#e8482f", r: 8 },
-      { x: -110, y: 520, c: "#f2c94c", r: 8 },
-      { x: 110, y: 535, c: "#e8482f", r: 8 },
-      { x: 0, y: 525, c: "#ffffff", r: 7 }
-    ];
-    for (let i = 0; i < orns.length; i += 1) {
-      const o = orns[i];
-      ctx.fillStyle = o.c;
-      ctx.beginPath();
-      ctx.arc(cx + o.x, o.y, o.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // 树顶星
-    drawCardStar(ctx, cx, 132, 26);
-  }
-
-  function buildShareCard() {
-    const W = 640;
-    const H = 920;
-    const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext("2d");
-
-    const url = getShareUrl();
-    const title = ((treeData && treeData.title) || "圣诞树").trim() || "圣诞树";
-
-    // 背景
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#7c1f24");
-    bg.addColorStop(0.5, "#a3242a");
-    bg.addColorStop(1, "#5c1418");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-    drawCardSnow(ctx, W, H);
-
-    // 顶部文字
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#f6d7a1";
-    ctx.font = "600 22px " + CARD_FONT;
-    ctx.fillText("🎄 Merry Christmas 🎄", W / 2, 62);
-
-    const displayTitle = title.length > 16 ? title.slice(0, 16) + "…" : title;
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "700 34px " + CARD_FONT;
-    ctx.fillText(displayTitle + " 的圣诞树", W / 2, 112);
-
-    // 圣诞树
-    drawCardTree(ctx, W / 2);
-
-    // 二维码
-    let qrCanvas = null;
-    try {
-      const qr = qrcode(0, "M");
-      qr.addData(url);
-      qr.make();
-      const count = qr.getModuleCount();
-      const cell = 5;
-      qrCanvas = document.createElement("canvas");
-      qrCanvas.width = count * cell;
-      qrCanvas.height = count * cell;
-      qr.renderTo2dContext(qrCanvas.getContext("2d"), cell);
-    } catch (e) {
-      qrCanvas = null;
-    }
-
-    // 底部白色卡片
-    const cardX = 110;
-    const cardY = 640;
-    const cardW = 420;
-    const cardH = 256;
-    ctx.fillStyle = "#ffffff";
-    roundRectPath(ctx, cardX, cardY, cardW, cardH, 20);
-    ctx.fill();
-
-    const qrDraw = 148;
-    const qrX = (W - qrDraw) / 2;
-    const qrY = cardY + 24;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(qrX - 8, qrY - 8, qrDraw + 16, qrDraw + 16);
-    if (qrCanvas) {
-      ctx.drawImage(qrCanvas, qrX, qrY, qrDraw, qrDraw);
-    }
-
-    ctx.fillStyle = "#c74449";
-    ctx.font = "700 22px " + CARD_FONT;
-    ctx.fillText("长按识别二维码，来挂祝福", W / 2, qrY + qrDraw + 38);
-
-    ctx.fillStyle = "#9a9a9a";
-    ctx.font = "400 15px " + CARD_FONT;
-    const shortUrl = url.length > 46 ? url.slice(0, 46) + "…" : url;
-    ctx.fillText(shortUrl, W / 2, qrY + qrDraw + 68);
-
-    return canvas;
+  function waitImagesLoaded(imgs) {
+    return new Promise(function (resolve) {
+      let pending = imgs.length;
+      if (pending === 0) {
+        resolve();
+        return;
+      }
+      imgs.forEach(function (img) {
+        const done = function () {
+          pending -= 1;
+          if (pending === 0) resolve();
+        };
+        if (img.complete) {
+          done();
+        } else {
+          img.addEventListener("load", done, { once: true });
+          img.addEventListener("error", done, { once: true });
+        }
+      });
+    });
   }
 
   function downloadCard() {
-    let canvas;
-    try {
-      canvas = buildShareCard();
-    } catch (e) {
-      toast("贺卡生成失败，请重试");
+    const el = $("tree-page");
+    if (typeof html2canvas !== "function") {
+      toast("截图组件未加载，请刷新后重试");
       return;
     }
-    const name = (((treeData && treeData.title) || "圣诞树").trim() || "圣诞树") + "的圣诞贺卡";
+    if (!el) {
+      toast("页面内容未就绪，请稍后重试");
+      return;
+    }
+
+    const btn = btnDownloadCard;
+    btn.disabled = true;
+    btn.textContent = "生成中…";
+
+    // 1. 图床图片临时替换为同源代理，规避 canvas 跨域污染
+    const imgs = collectCdnImages();
+    imgs.forEach(function (img) {
+      const src = img.getAttribute("src");
+      if (src && src.indexOf(CDN_PREFIX) === 0) {
+        img.dataset.originalSrc = src;
+        img.setAttribute("src", proxyImageUrl(src));
+      }
+    });
+
+    const restore = function () {
+      imgs.forEach(function (img) {
+        const original = img.dataset.originalSrc;
+        if (original) {
+          img.setAttribute("src", original);
+          delete img.dataset.originalSrc;
+        }
+      });
+    };
+
+    // 2. 隐藏操作区，聚焦展示内容（树、祝福墙、二维码）
+    const composer = $("composer");
+    const ownerHint = $("owner-hint");
+    const composerWasHidden = composer ? composer.hidden : false;
+    const hintWasHidden = ownerHint ? ownerHint.hidden : false;
+    if (composer) composer.hidden = true;
+    if (ownerHint) ownerHint.hidden = true;
+
+    waitImagesLoaded(imgs)
+      .then(function () {
+        return html2canvas(el, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#0b2522",
+          logging: false
+        });
+      })
+      .then(function (canvas) {
+        return downloadCardCanvas(canvas);
+      })
+      .catch(function (err) {
+        console.error("贺卡截图失败：", err);
+        toast("贺卡生成失败，请重试");
+      })
+      .finally(function () {
+        restore();
+        if (composer) composer.hidden = composerWasHidden;
+        if (ownerHint) ownerHint.hidden = hintWasHidden;
+        btn.disabled = false;
+        btn.textContent = "下载贺卡";
+      });
+  }
+
+  function downloadCardCanvas(canvas) {
+    const title = (((treeData && treeData.title) || "圣诞树").trim() || "圣诞树");
+    const name = title + "的圣诞贺卡";
     if (canvas.toBlob) {
       canvas.toBlob(function (blob) {
         if (!blob) {
           toast("贺卡生成失败，请重试");
           return;
         }
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = name + ".png";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () {
-          URL.revokeObjectURL(a.href);
-        }, 1500);
-        toast("贺卡已下载");
+        saveBlob(blob, name + ".png");
       }, "image/png");
     } else {
       const a = document.createElement("a");
@@ -446,6 +345,19 @@
       a.remove();
       toast("贺卡已下载");
     }
+  }
+
+  function saveBlob(blob, filename) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(a.href);
+    }, 1500);
+    toast("贺卡已下载");
   }
 
   // ---------- 挂件视觉（图片直链 + Emoji 兜底） ----------
