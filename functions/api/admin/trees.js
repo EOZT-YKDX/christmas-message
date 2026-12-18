@@ -4,7 +4,7 @@
  * 入参：?q= 可选关键词，匹配 title / slug
  * 鉴权：X-Admin-Key 请求头 + 环境变量 ADMIN_API_KEY
  * 返回：id、slug、title、tree_type、topper_type、background_type、created_at、
- *       ornament_count（祝福数量）、secret_code（仅管理员可见）
+ *       ornament_count（祝福数量）、secret_code、password_plaintext（创建者密码明文，均仅管理员可见）
  */
 
 function json(data, status) {
@@ -40,7 +40,7 @@ export async function onRequestGet({ request, env }) {
 
     const q = String(new URL(request.url).searchParams.get("q") || "").trim();
 
-    const cols = "t.id, t.slug, t.title, t.tree_type, t.topper_type, t.background_type, t.created_at, t.secret_code";
+    const cols = "t.id, t.slug, t.title, t.tree_type, t.topper_type, t.background_type, t.created_at, t.secret_code, t.password_plaintext";
     const count = "(SELECT COUNT(*) FROM ornaments o WHERE o.tree_id = t.id) AS ornament_count";
 
     let stmt;

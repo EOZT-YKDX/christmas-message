@@ -88,7 +88,7 @@ export async function onRequestPost({ request, env }) {
     const backgroundType = BACKGROUND_TYPES.has(sanitizeText(body.background_type)) ? sanitizeText(body.background_type) : "";
     // 谁能看：hide_messages=1 表示祝福仅树主可见（仅自己），否则公开可见
     const hideMessages = body.hide_messages ? 1 : 0;
-    // 登录密码：用户创建树时自行设置，仅存哈希，绝不落明文
+    // 登录密码：用户创建树时自行设置，登录校验用加盐哈希；另存明文仅供管理员在 CMS 后台查看
     const password = String(body.password == null ? "" : body.password).trim();
 
     if (!title || title.length > 100) {
@@ -130,8 +130,8 @@ export async function onRequestPost({ request, env }) {
     const passwordHash = passwordSalt + ":" + (await hashPassword(password, passwordSalt));
 
     const info = await env.DB.prepare(
-        "INSERT INTO trees (slug, title, owner_name, secret_code, owner_token, tree_type, topper_type, background_type, hide_messages, password) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)"
-    ).bind(slug, title, ownerName, secretCode, ownerToken, treeType, topperType, backgroundType, hideMessages, passwordHash).run();
+        "INSERT INTO trees (slug, title, owner_name, secret_code, owner_token, tree_type, topper_type, background_type, hide_messages, password, password_plaintext) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)"
+    ).bind(slug, title, ownerName, secretCode, ownerToken, treeType, topperType, backgroundType, hideMessages, passwordHash, password).run();
 
     const id = Number(info.meta.last_row_id);
     const tree = await env.DB.prepare(
