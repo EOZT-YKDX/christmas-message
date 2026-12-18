@@ -619,7 +619,8 @@
 
   function renderTreeSelector() {
     clearEl(selector);
-    const count = treeCount();
+    // 包含「已新建但尚未挂上」的空树，保证新建的树可见、可切换
+    const count = Math.max(treeCount(), currentTreeIndex + 1);
     // 单棵树：以弱化的祝福数量小胶囊替代「第 1 棵」索引标签；多棵树仍保留切换
     if (count <= 1) {
       const pill = document.createElement("span");
@@ -653,6 +654,16 @@
     clearSelection();
     renderTreeSelector();
     renderCurrentTree();
+  }
+
+  // 当前树已挂满时，切到第一个还有空位的树；若所有树都已满则新建一棵。返回是否发生了切换
+  function switchToAvailableTree() {
+    if (treeOrnaments().length < MAX_ORNAMENTS_PER_TREE) return false;
+    let target = currentTreeIndex;
+    while (ornaments.length >= (target + 1) * MAX_ORNAMENTS_PER_TREE) target++;
+    if (target === currentTreeIndex) return false;
+    switchTree(target);
+    return true;
   }
 
   // ---------- 渲染 ----------
@@ -970,6 +981,7 @@
 
   // ---------- 所有者模式与管理面板 ----------
   function applyOwnerMode() {
+    $("tree-page").classList.toggle("is-owner", isOwner);
     if (isOwner) {
       composer.hidden = true;
       ownerHint.hidden = false;
@@ -1147,6 +1159,10 @@
   function onStageClick(e) {
     if ($("tree-page").classList.contains("is-missing")) return;
     if (isOwner) return;
+    // 当前树已挂满：自动切到有空位的树（必要时新建），并提示访客
+    if (switchToAvailableTree()) {
+      toast("上一棵树的装饰物已经挂满了，在新的树上挂吧");
+    }
     const rect = frame.getBoundingClientRect();
     const xPct = (e.clientX - rect.left) / rect.width * 100;
     const yPct = (e.clientY - rect.top) / rect.height * 100;
