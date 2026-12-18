@@ -75,6 +75,7 @@
   var state = {
     currentStep: 1,
     ownerName: "",        // 第 1 步：树名（也会作为创建者昵称提交）
+    nameTaken: false,     // 第 1 步：名称是否已被占用（实时检测）
     treeStyle: "classic", // 第 2 步：树型 id（默认与首页一致的经典/默认树）
     selectedTopper: "star", // 第 3 步：树顶装饰 key
     selectedBackground: "snow-village", // 第 4 步：场景背景 key
@@ -96,6 +97,7 @@
     privacyPrivate: document.getElementById("privacy-private"),
     nameInput: document.getElementById("owner-name"),
     nameCount: document.getElementById("owner-count"),
+    nameError: document.getElementById("owner-name-error"),
     passwordInput: document.getElementById("tree-password"),
     passwordConfirm: document.getElementById("tree-password-confirm"),
     snow: document.getElementById("create-snow"),
@@ -125,7 +127,7 @@
   function updateNext() {
     var disabled = false;
     if (state.currentStep === 1) {
-      disabled = els.nameInput.value.trim() === "";
+      disabled = els.nameInput.value.trim() === "" || state.nameTaken;
     } else if (state.currentStep === STEP_TOTAL) {
       disabled = !validPassword();
     }
@@ -163,14 +165,55 @@
     updateNext();
   }
 
-  // ---------- 第 1 步：名称输入与字数统计 ----------
+  // ---------- 第 1 步：名称输入、字数统计与重名检测 ----------
   function updateCount() {
     els.nameCount.textContent = els.nameInput.value.length + " / " + MAX_NAME;
   }
 
+  function setNameError(msg) {
+    els.nameError.textContent = msg || "";
+    els.nameError.hidden = !msg;
+  }
+
+  // 重名检测：输入防抖 400ms 后调用接口，后端创建时仍会兜底再查一次
+  var nameCheckTimer = null;
+  var nameCheckSeq = 0;
+
+  function checkName() {
+    var name = els.nameInput.value.trim();
+    var seq = ++nameCheckSeq;
+
+    if (!name) {
+      state.nameTaken = false;
+      setNameError("");
+      updateNext();
+      return;
+    }
+
+    clearTimeout(nameCheckTimer);
+    nameCheckTimer = setTimeout(function () {
+      api("/api/trees/check?title=" + encodeURIComponent(name))
+        .then(function (data) {
+          if (seq !== nameCheckSeq) return; // 忽略过期响应
+          state.nameTaken = !!data.exists;
+          setNameError(state.nameTaken ? "这个名字已经有人用了，换一个吧" : "");
+          updateNext();
+        })
+        .catch(function () {
+          if (seq !== nameCheckSeq) return;
+          // 检测失败不阻塞用户，交给后端创建时兜底
+          state.nameTaken = false;
+          setNameError("");
+          updateNext();
+        });
+    }, 400);
+  }
+
   els.nameInput.addEventListener("input", function () {
     updateCount();
+    setNameError(""); // 名称已变，旧的重名提示立即失效
     updateNext();
+    checkName();
   });
 
   els.nameInput.addEventListener("keydown", function (e) {

@@ -180,6 +180,19 @@
   white-space: nowrap;
 }
 
+.create-name-error {
+  width: min(90%, 480px);
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  color: #ff9b9b;
+}
+
+.create-name-error[hidden] {
+  display: none;
+}
+
 /* ---------- 第 2 步：选择你的圣诞树 ---------- */
 .create-step--tree {
   flex: 1;

@@ -101,6 +101,14 @@ export async function onRequestPost({ request, env }) {
         return json({ ok: false, error: "密码需为 4-32 位" }, 400);
     }
 
+    // 名称唯一性：避免重名导致登录歧义，创建前兜底检测
+    const dupTitle = await env.DB.prepare(
+        "SELECT 1 FROM trees WHERE title = ?1 LIMIT 1"
+    ).bind(title).first();
+    if (dupTitle) {
+        return json({ ok: false, error: "这个圣诞树名称已被使用，请换一个" }, 409);
+    }
+
     // 生成唯一 slug / secret_code，冲突则重试
     let slug = "";
     let secretCode = "";
