@@ -1008,12 +1008,8 @@
     }
   }
 
-  function fillSelect(selectEl, items, placeholder) {
+  function fillSelect(selectEl, items) {
     clearEl(selectEl);
-    const ph = document.createElement("option");
-    ph.value = "";
-    ph.textContent = placeholder;
-    selectEl.appendChild(ph);
     (items || []).forEach(function (it) {
       const opt = document.createElement("option");
       opt.value = it.key;
@@ -1176,9 +1172,9 @@
 
   function openOwnerPanel() {
     if (!treeData) return;
-    fillSelect(ownerTreeType, CHRISTMAS ? CHRISTMAS.TREES : [], "选择树型");
-    fillSelect(ownerTopperType, CHRISTMAS ? CHRISTMAS.TOPPERS : [], "选择树顶饰");
-    fillSelect(ownerBgType, CHRISTMAS ? CHRISTMAS.BACKGROUNDS : [], "无背景");
+    fillSelect(ownerTreeType, CHRISTMAS ? CHRISTMAS.TREES : []);
+    fillSelect(ownerTopperType, CHRISTMAS ? CHRISTMAS.TOPPERS : []);
+    fillSelect(ownerBgType, CHRISTMAS ? CHRISTMAS.BACKGROUNDS : []);
     ownerTitleInput.textContent = treeData.title || "";
     ownerTreeType.value = treeData.tree_type || "";
     ownerTopperType.value = treeData.topper_type || "";
