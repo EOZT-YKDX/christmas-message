@@ -198,8 +198,8 @@
 .ornament,
 .ghost {
   position: absolute;
-  /* 挂件尺寸随树框宽度等比缩放（512 宽画布中约 72px，与碰撞半径匹配） */
-  width: 14cqw;
+  /* 挂件尺寸随树框宽度等比缩放（512 宽画布中约 92px，与碰撞半径匹配） */
+  width: 18cqw;
   transform: translate(-50%, -50%);
 }
 
@@ -212,7 +212,7 @@
 
 .ornament-fallback {
   display: none;
-  font-size: 14cqw;
+  font-size: 18cqw;
   line-height: 1;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
@@ -240,7 +240,7 @@
   }
 }
 
-/* 挂件轻微左右摇晃（绕顶部悬挂点，形似被风吹动；ghost 放置预览不参与） */
+/* 挂件左右摇晃（绕顶部悬挂点，形似被风吹动；ghost 放置预览不参与） */
 .ornament .ornament-img,
 .ornament .ornament-fallback {
   transform-origin: 50% -12%;
@@ -250,10 +250,10 @@
 @keyframes sway {
   0%,
   100% {
-    transform: rotate(-3deg);
+    transform: rotate(-6deg);
   }
   50% {
-    transform: rotate(3deg);
+    transform: rotate(6deg);
   }
 }
 

@@ -39,7 +39,7 @@
   // 单棵树最多挂件数：超过则自动启用下一棵树
   const MAX_ORNAMENTS_PER_TREE = 12;
   // 挂件碰撞半径（512x800 画布像素），避免后挂覆盖先挂
-  const ORNAMENT_RADIUS = 36;
+  const ORNAMENT_RADIUS = 46;
   // 祝福墙默认只展示最新的前几条，其余折叠
   const WALL_PREVIEW_LIMIT = 5;
 
@@ -1155,6 +1155,12 @@
   }
 
   function showError(msg) {
+    // 圣诞树不存在：弹窗告知链接有误后跳回首页
+    if (msg === "圣诞树不存在") {
+      alert("您的链接存在错误");
+      location.replace("https://christmas-message.ykdx.us.ci");
+      return;
+    }
     titleEl.textContent = "圣诞树不存在";
     subtitleEl.textContent = msg && msg !== "圣诞树不存在" ? msg : "";
     $("composer").hidden = true;
