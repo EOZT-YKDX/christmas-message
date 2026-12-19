@@ -477,86 +477,88 @@
     ctx.restore();
   }
 
-  function drawGiftBox(ctx, x, y, w, h, boxColor, ribbonColor) {
-    ctx.save();
-    ctx.beginPath();
-    roundRectPath(ctx, x, y, w, h, Math.max(2, h * 0.1));
-    ctx.fillStyle = boxColor;
-    ctx.fill();
-    ctx.fillStyle = ribbonColor;
-    ctx.fillRect(x + w / 2 - w * 0.08, y, w * 0.16, h);
-    ctx.fillRect(x, y + h * 0.4, w, h * 0.18);
-    ctx.restore();
-  }
-
-  function drawSnowman(ctx, x, y, r) {
-    ctx.save();
-    ctx.beginPath(); ctx.arc(x, y - r, r, 0, Math.PI * 2);
-    ctx.fillStyle = "#eef5f3"; ctx.fill();
-    ctx.beginPath(); ctx.arc(x, y - r * 1.85, r * 0.72, 0, Math.PI * 2);
-    ctx.fillStyle = "#f8fbfa"; ctx.fill();
-    ctx.beginPath(); ctx.arc(x, y - r * 2.5, r * 0.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff"; ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(x, y - r * 2.5);
-    ctx.lineTo(x + r * 0.52, y - r * 2.44);
-    ctx.lineTo(x, y - r * 2.36);
-    ctx.closePath();
-    ctx.fillStyle = "#e8863a"; ctx.fill();
-    ctx.fillStyle = "#1c1c1c";
-    ctx.beginPath(); ctx.arc(x - r * 0.15, y - r * 2.56, r * 0.055, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(x + r * 0.15, y - r * 2.56, r * 0.055, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#c0392b";
-    ctx.fillRect(x - r * 0.58, y - r * 1.95, r * 1.16, r * 0.18);
-    ctx.restore();
-  }
-
-  function drawBell(ctx, x, y, s) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.beginPath();
-    ctx.moveTo(-s * 0.5, -s * 0.15);
-    ctx.bezierCurveTo(-s * 0.5, s * 0.6, s * 0.5, s * 0.6, s * 0.5, -s * 0.15);
-    ctx.closePath();
-    ctx.fillStyle = "#e9c66a";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(120,90,30,0.5)";
-    ctx.lineWidth = Math.max(1, s * 0.06);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, -s * 0.15, s * 0.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#d4ad4f";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(0, s * 0.16, s * 0.13, 0, Math.PI * 2);
-    ctx.fillStyle = "#c0392b";
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawPineSprig(ctx, x, y, s, rot) {
-    ctx.save();
-    ctx.translate(x, y);
-    if (rot) ctx.rotate(rot);
-    ctx.strokeStyle = "#6b4a2a";
-    ctx.lineWidth = Math.max(1.5, s * 0.08);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(s, 0);
-    ctx.stroke();
-    ctx.fillStyle = "#2e7d56";
-    for (let i = 0; i < 7; i++) {
-      const t = (i + 1) / 8;
-      const px = s * t;
-      const pw = s * (0.32 - t * 0.2);
-      const ph = s * 0.15;
-      ctx.beginPath();
-      ctx.moveTo(px - pw, 0); ctx.lineTo(px, -ph); ctx.lineTo(px + pw, 0);
-      ctx.closePath(); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(px - pw, 0); ctx.lineTo(px, ph); ctx.lineTo(px + pw, 0);
-      ctx.closePath(); ctx.fill();
+  function shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = (n >> 16) & 255;
+    let g = (n >> 8) & 255;
+    let b = n & 255;
+    if (amt >= 0) {
+      r = Math.round(r + (255 - r) * amt);
+      g = Math.round(g + (255 - g) * amt);
+      b = Math.round(b + (255 - b) * amt);
+    } else {
+      r = Math.round(r * (1 + amt));
+      g = Math.round(g * (1 + amt));
+      b = Math.round(b * (1 + amt));
     }
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+
+  function drawGiftBox3D(ctx, cx, baseY, w, h, boxColor, ribbonColor) {
+    ctx.save();
+    const x = cx - w / 2;
+    const y = baseY - h;
+    const lidH = Math.max(3, h * 0.18);
+    const bodyTop = y + lidH;
+    const bodyH = h - lidH;
+    const lidOver = w * 0.05;
+
+    // 柔和投影（暖色，落到雪地）
+    const shG = ctx.createRadialGradient(cx, baseY, 0, cx, baseY, w * 0.62);
+    shG.addColorStop(0, "rgba(6,26,22,0.42)");
+    shG.addColorStop(1, "rgba(6,26,22,0)");
+    ctx.fillStyle = shG;
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY + w * 0.02, w * 0.62, w * 0.13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 盒身：上亮下暗竖向渐变，制造立体感
+    const bodyG = ctx.createLinearGradient(0, bodyTop, 0, baseY);
+    bodyG.addColorStop(0, shade(boxColor, 0.14));
+    bodyG.addColorStop(0.55, boxColor);
+    bodyG.addColorStop(1, shade(boxColor, -0.24));
+    ctx.fillStyle = bodyG;
+    roundRectPath(ctx, x, bodyTop, w, bodyH, Math.max(2, w * 0.05));
+    ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,0.10)";
+    ctx.fillRect(x, bodyTop, w * 0.07, bodyH);
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.fillRect(x + w * 0.86, bodyTop, w * 0.07, bodyH);
+
+    // 盒盖：比盒身略宽、顶部更亮
+    const lidG = ctx.createLinearGradient(0, y, 0, y + lidH);
+    lidG.addColorStop(0, shade(boxColor, 0.32));
+    lidG.addColorStop(1, boxColor);
+    ctx.fillStyle = lidG;
+    roundRectPath(ctx, x - lidOver, y, w + lidOver * 2, lidH, Math.max(2, w * 0.04));
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.30)";
+    ctx.fillRect(x - lidOver, y, w + lidOver * 2, Math.max(1.5, lidH * 0.24));
+
+    // 丝带渐变（中亮两侧暗，带丝绸光泽）
+    const ribW = w * 0.18;
+    const ribG = ctx.createLinearGradient(cx - ribW / 2, 0, cx + ribW / 2, 0);
+    ribG.addColorStop(0, shade(ribbonColor, -0.18));
+    ribG.addColorStop(0.45, shade(ribbonColor, 0.22));
+    ribG.addColorStop(1, shade(ribbonColor, -0.18));
+    ctx.fillStyle = ribG;
+    ctx.fillRect(cx - ribW / 2, y, ribW, h);
+    const ribH = Math.max(2, h * 0.12);
+    ctx.fillStyle = ribG;
+    ctx.fillRect(x - lidOver, bodyTop + bodyH * 0.08, w + lidOver * 2, ribH);
+
+    // 顶部蝴蝶结
+    drawBow(ctx, cx, y + lidH * 0.2, Math.min(w, h) * 0.30);
+
+    // 左上暖光高光
+    const hlG = ctx.createRadialGradient(x + w * 0.22, bodyTop + bodyH * 0.18, 0, x + w * 0.22, bodyTop + bodyH * 0.18, w * 0.55);
+    hlG.addColorStop(0, "rgba(255,236,180,0.30)");
+    hlG.addColorStop(1, "rgba(255,236,180,0)");
+    ctx.fillStyle = hlG;
+    ctx.beginPath();
+    ctx.rect(x, bodyTop, w, bodyH);
+    ctx.fill();
+
     ctx.restore();
   }
 
@@ -745,10 +747,10 @@
     ctx.fillStyle = "rgba(0,0,0,0.30)";
     ctx.fill();
 
-    // 7.1 雪地旁小装饰：左侧小雪人 + 右侧礼物盒（静态矢量，导出清晰）
-    drawSnowman(ctx, Math.round(treeX - treeW * 0.10), Math.round(treeY + treeH - treeW * 0.012), treeW * 0.055);
-    drawGiftBox(ctx, Math.round(treeX + treeW * 0.88), Math.round(treeY + treeH - treeW * 0.095), Math.round(treeW * 0.13), Math.round(treeW * 0.11), "#c2453a", "#f0d18a");
-    drawGiftBox(ctx, Math.round(treeX + treeW * 1.02), Math.round(treeY + treeH - treeW * 0.072), Math.round(treeW * 0.12), Math.round(treeW * 0.09), "#2e7d56", "#eef1f4");
+    // 7.1 树根雪地两侧的精美礼物盒（立体矢量：柔和投影 + 丝带蝴蝶结 + 暖光高光，导出清晰）
+    drawGiftBox3D(ctx, Math.round(treeX + treeW * 0.20), Math.round(snowPileY + treeW * 0.010), Math.round(treeW * 0.17), Math.round(treeW * 0.15), "#c0392b", "#f0d18a");
+    drawGiftBox3D(ctx, Math.round(treeX + treeW * 0.76), Math.round(snowPileY + treeW * 0.008), Math.round(treeW * 0.13), Math.round(treeW * 0.12), "#2e7d56", "#f0d18a");
+    drawGiftBox3D(ctx, Math.round(treeX + treeW * 0.63), Math.round(snowPileY + treeW * 0.016), Math.round(treeW * 0.10), Math.round(treeW * 0.09), "#c99a3f", "#c0392b");
 
     // 7.2 树冠周围发光小星星点缀（两侧，不遮挡树冠与顶部标题）
     [
@@ -767,9 +769,6 @@
     if (count === 0) {
       drawEmptySlot(ctx, treeX + treeW * 0.40, treeY + treeH * 0.36, treeW * 0.075, "等你挂第一个 🎁", treeW * 0.032);
       drawEmptySlot(ctx, treeX + treeW * 0.64, treeY + treeH * 0.50, treeW * 0.060, "", treeW * 0.032);
-    } else {
-      // 树冠旁漂浮「等你来挂」提示（半透明，不遮挡树冠与标题）
-      drawEmptySlot(ctx, treeX + treeW * 0.86, treeY + treeH * 0.28, treeW * 0.055, "等你来挂", treeW * 0.026);
     }
 
     // 9. 社交钩子：礼签/丝带胶囊样式（fillText 渲染防 XSS）
@@ -866,14 +865,6 @@
     ctx.lineWidth = Math.max(1, Math.round(W * 0.0015));
     roundRectPath(ctx, m, m, W - m * 2, H - m * 2, Math.round(W * 0.04));
     ctx.stroke();
-
-    // 13.1 四角收边装饰：左上冬青红果、右上铃铛、左下/右下松枝（沿金边内侧，不侵入二维码静区）
-    const cornerS = Math.round(W * 0.022);
-    drawHollySprig(ctx, m + Math.round(W * 0.026), m + Math.round(W * 0.022), cornerS, -0.5);
-    drawBell(ctx, W - m - Math.round(W * 0.026), m + Math.round(W * 0.026), Math.round(cornerS * 0.9));
-    const pineLen = Math.round(W * 0.07);
-    drawPineSprig(ctx, m + Math.round(W * 0.006), H - m - Math.round(W * 0.004), pineLen, -Math.PI / 2 + 0.2);
-    drawPineSprig(ctx, W - m - Math.round(W * 0.006), H - m - Math.round(W * 0.004), pineLen, -Math.PI / 2 - 0.2);
 
     return canvas;
   }
