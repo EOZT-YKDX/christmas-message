@@ -357,105 +357,274 @@
     ctx.fill();
   }
 
+  function drawGlow(ctx, x, y, r, color) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.save();
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPill(ctx, cx, cy, w, h, text, fs) {
+    ctx.save();
+    ctx.beginPath();
+    roundRectPath(ctx, cx - w / 2, cy - h / 2, w, h, h / 2);
+    const g = ctx.createLinearGradient(cx - w / 2, cy, cx + w / 2, cy);
+    g.addColorStop(0, "#f6e0ad");
+    g.addColorStop(0.5, "#ecc98a");
+    g.addColorStop(1, "#dfb26c");
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,246,222,0.95)";
+    ctx.lineWidth = Math.max(1, Math.round(fs * 0.05));
+    ctx.stroke();
+    ctx.fillStyle = "#3a2a12";
+    ctx.font = "700 " + Math.round(fs) + "px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, cx, cy + Math.round(fs * 0.02));
+    ctx.restore();
+  }
+
+  function drawEmptySlot(ctx, x, y, r, label, fs) {
+    const CN = "'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.save();
+    drawGlow(ctx, x, y, r * 1.5, "rgba(230,201,138,0.16)");
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.setLineDash([r * 0.3, r * 0.22]);
+    ctx.lineWidth = Math.max(1.5, r * 0.12);
+    ctx.strokeStyle = "rgba(244,214,150,0.9)";
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const plus = r * 0.3;
+    ctx.strokeStyle = "rgba(244,214,150,0.7)";
+    ctx.lineWidth = Math.max(1, r * 0.1);
+    ctx.beginPath();
+    ctx.moveTo(x - plus, y);
+    ctx.lineTo(x + plus, y);
+    ctx.moveTo(x, y - plus);
+    ctx.lineTo(x, y + plus);
+    ctx.stroke();
+    if (label) {
+      ctx.font = "600 " + Math.round(fs) + "px " + CN;
+      const tw = ctx.measureText(label).width;
+      const bw = tw + fs * 1.7;
+      const bh = fs * 1.9;
+      const bx = x - bw / 2;
+      const by = y - r - bh - fs * 0.45;
+      ctx.beginPath();
+      roundRectPath(ctx, bx, by, bw, bh, bh / 2);
+      ctx.fillStyle = "rgba(7,32,27,0.84)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(230,201,138,0.6)";
+      ctx.lineWidth = Math.max(1, Math.round(fs * 0.05));
+      ctx.stroke();
+      ctx.fillStyle = "#f3ddab";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, x, by + bh / 2 + Math.round(fs * 0.06));
+    }
+    ctx.restore();
+  }
+
   function composeCard(stageCanvas) {
     const W = stageCanvas.width;
-    const title = treeTitle();
+    // 导出卡片固定 3:4 竖版，适配朋友圈缩略图，避免过度裁切
+    const H = Math.round(W * 4 / 3);
     const CN = "'PingFang SC', 'Microsoft YaHei', sans-serif";
+    const cx = W / 2;
+    const count = ornaments.length;
 
-    const headerH = Math.round(W * 0.3);
-    const qrSize = Math.round(W * 0.34);
-    const gap = Math.round(W * 0.05);
-    const footerH = Math.round(gap + qrSize + gap * 1.7 + W * 0.04 + gap);
+    // 动态文案：祝福数 > 0 用「缺位」钩子，否则用「首挂」钩子（经 fillText 渲染，天然防 XSS）
+    const mainTitle = count > 0 ? "缺你的祝福，这棵树还没亮" : "帮我挂满这棵圣诞树";
+    const subTitle = "YKDX 的圣诞树 · Merry Christmas";
+    const social = count > 0 ? "已有 " + count + " 位朋友挂上祝福，就差你啦" : "第 1 份祝福，会是谁写的？";
+
+    // 尺寸布局（全部相对 W，保证不同尺寸比例一致）
+    const topPad = Math.round(W * 0.045);      // 顶部安全边距
+    const bottomPad = Math.round(W * 0.04);    // 底部安全边距
+    const headerH = Math.round(W * 0.13);      // 标题区
+    const socialH = Math.round(W * 0.05);      // 社交钩子
+    const ctaW = Math.round(W * 0.62);
+    const ctaH = Math.round(W * 0.066);
+    const qrSize = Math.round(W * 0.24);       // 二维码 24% 宽，保持黑白高对比
+    const qrPad = Math.round(W * 0.02);
+    const qrCardH = qrSize + qrPad * 2;
+    const hintFs = Math.round(W * 0.044);      // 提示第一行
+    const hintH = Math.round(hintFs * 1.5);
+    const merryFs = Math.round(W * 0.034);     // 提示第二行（斜体手写感）
+    const merryH = Math.round(merryFs * 1.6);
+    const gap = Math.round(W * 0.022);
+
+    // 树画面在 3:4 卡片内自适应缩放并居中，左右留安全边距
+    const treeAspect = stageCanvas.height / stageCanvas.width;
+    const fixedH = topPad + headerH + socialH + ctaH + qrCardH + hintH + merryH + bottomPad + gap * 5;
+    const treeH = H - fixedH;
+    const treeW = Math.round(treeH / treeAspect);
+    const treeX = Math.round((W - treeW) / 2);
+    const treeY = topPad + headerH;
+
+    // 纵向排布：标题 → 树 → 社交钩子 → CTA → 二维码 → 提示 → 英文
+    const socialTop = treeY + treeH + gap;
+    const ctaTop = socialTop + socialH + gap;
+    const qrCardTop = ctaTop + ctaH + gap;
+    const hintTop = qrCardTop + qrCardH + gap;
+    const merryTop = hintTop + hintH + gap;
 
     const canvas = document.createElement("canvas");
     canvas.width = W;
-    canvas.height = headerH + stageCanvas.height + footerH;
+    canvas.height = H;
     const ctx = canvas.getContext("2d");
 
-    // 1. 渐变深绿底
-    const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    bg.addColorStop(0, "#0d2e28");
-    bg.addColorStop(0.5, "#0b2522");
-    bg.addColorStop(1, "#07201b");
+    // 1. 深绿渐变底
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#0f332c");
+    bg.addColorStop(0.45, "#0b2a24");
+    bg.addColorStop(1, "#061e19");
     ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, canvas.height);
+    ctx.fillRect(0, 0, W, H);
 
-    // 2. 背景雪花
+    // 2. 暖金光斑
     const rand = makeRand(20261218);
-    const snowN = Math.round(W / 26);
+    [
+      [0.14, 0.16, 0.34, "rgba(240,190,112,0.16)"],
+      [0.86, 0.30, 0.40, "rgba(255,208,132,0.13)"],
+      [0.10, 0.66, 0.38, "rgba(240,190,112,0.12)"],
+      [0.90, 0.80, 0.42, "rgba(255,214,140,0.11)"]
+    ].forEach(function (s) {
+      drawGlow(ctx, W * s[0], H * s[1], W * s[2], s[3]);
+    });
+
+    // 3. 飘雪层次：远层细密 + 近层柔光大雪花
+    const snowN = Math.round(W / 22);
     for (let i = 0; i < snowN; i++) {
       const sx = rand() * W;
-      const sy = rand() * canvas.height;
-      const sr = Math.max(1, W * 0.003 + rand() * W * 0.006);
+      const sy = rand() * H;
+      const sr = Math.max(1, W * 0.002 + rand() * W * 0.005);
       ctx.beginPath();
       ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255,255,255," + (0.12 + rand() * 0.3).toFixed(2) + ")";
+      ctx.fillStyle = "rgba(255,255,255," + (0.10 + rand() * 0.26).toFixed(2) + ")";
+      ctx.fill();
+    }
+    const snowNear = Math.round(W / 46);
+    for (let i = 0; i < snowNear; i++) {
+      const sx = rand() * W;
+      const sy = rand() * H;
+      const sr = Math.max(1.4, W * 0.006 + rand() * W * 0.010);
+      drawGlow(ctx, sx, sy, sr * 3, "rgba(255,255,255,0.10)");
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255," + (0.28 + rand() * 0.30).toFixed(2) + ")";
       ctx.fill();
     }
 
-    // 3. 顶部标题区
-    const cx = W / 2;
-    const starY = headerH * 0.16;
-    drawStar(ctx, cx - W * 0.16, starY, W * 0.02, W * 0.008, 5, "#d2b579");
-    drawStar(ctx, cx + W * 0.16, starY, W * 0.02, W * 0.008, 5, "#d2b579");
+    // 4. 暗角（压暗四周，聚焦中心）
+    const vg = ctx.createRadialGradient(cx, H * 0.42, Math.min(W, H) * 0.36, cx, H * 0.5, Math.max(W, H) * 0.72);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, "rgba(0,0,0,0.42)");
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 5. 标题区：动态主标题 + 固定小字
+    const starY = topPad + headerH * 0.16;
+    drawStar(ctx, cx - W * 0.17, starY, W * 0.018, W * 0.007, 5, "#d2b579");
+    drawStar(ctx, cx + W * 0.17, starY, W * 0.018, W * 0.007, 5, "#d2b579");
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#f5f8f4";
-    ctx.font = "700 " + Math.round(W * 0.078) + "px " + CN;
-    ctx.fillText("圣诞快乐", cx, headerH * 0.42);
+    ctx.fillStyle = "#f7faf6";
+    ctx.font = "700 " + Math.round(W * 0.068) + "px " + CN;
+    ctx.fillText(mainTitle, cx, topPad + headerH * 0.44);
 
-    ctx.fillStyle = "#e6c98a";
-    ctx.font = "600 " + Math.round(W * 0.044) + "px " + CN;
-    ctx.fillText(title + " 的圣诞树", cx, headerH * 0.68);
+    ctx.fillStyle = "#e9cf96";
+    ctx.font = "600 " + Math.round(W * 0.036) + "px " + CN;
+    ctx.fillText(subTitle, cx, topPad + headerH * 0.78);
 
-    // 金色分隔线 + 中心小星
-    const lineY = headerH * 0.9;
-    const lineW = W * 0.2;
-    ctx.strokeStyle = "rgba(210,181,121,0.55)";
-    ctx.lineWidth = Math.max(1, Math.round(W * 0.0022));
+    const lineY = topPad + headerH * 0.98;
+    const lineW = W * 0.16;
+    ctx.strokeStyle = "rgba(210,181,121,0.5)";
+    ctx.lineWidth = Math.max(1, Math.round(W * 0.002));
     ctx.beginPath();
     ctx.moveTo(cx - lineW, lineY);
-    ctx.lineTo(cx - W * 0.04, lineY);
-    ctx.moveTo(cx + W * 0.04, lineY);
+    ctx.lineTo(cx - W * 0.032, lineY);
+    ctx.moveTo(cx + W * 0.032, lineY);
     ctx.lineTo(cx + lineW, lineY);
     ctx.stroke();
-    drawStar(ctx, cx, lineY, W * 0.016, W * 0.006, 5, "#d2b579");
+    drawStar(ctx, cx, lineY, W * 0.014, W * 0.006, 5, "#d2b579");
 
-    // 4. 圣诞树画面
-    ctx.drawImage(stageCanvas, 0, headerH);
+    // 6. 圣诞树画面（按 3:4 空间缩放居中）
+    ctx.drawImage(stageCanvas, treeX, treeY, treeW, treeH);
 
-    // 5. 底部二维码
-    const footerTop = headerH + stageCanvas.height;
-    const qrX = Math.round((W - qrSize) / 2);
-    const qrY = footerTop + gap;
-    const pad = Math.round(W * 0.028);
-    ctx.fillStyle = "#ffffff";
-    roundRectPath(ctx, qrX - pad, qrY - pad, qrSize + pad * 2, qrSize + pad * 2, Math.round(W * 0.04));
+    // 7. 树底雪堆 + 椭圆投影，避免悬空
+    const snowPileY = treeY + treeH - Math.round(treeW * 0.02);
+    drawGlow(ctx, cx, snowPileY, treeW * 0.52, "rgba(235,244,242,0.10)");
+    ctx.beginPath();
+    ctx.ellipse(cx, snowPileY, treeW * 0.33, treeW * 0.05, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(238,246,244,0.32)";
     ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx, snowPileY + treeW * 0.024, treeW * 0.30, treeW * 0.024, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0,0,0,0.30)";
+    ctx.fill();
+
+    // 8. 树冠空位提示（树为空时暗示「来挂祝福」）
+    if (count === 0) {
+      drawEmptySlot(ctx, treeX + treeW * 0.40, treeY + treeH * 0.36, treeW * 0.075, "等你挂第一个 🎁", treeW * 0.032);
+      drawEmptySlot(ctx, treeX + treeW * 0.64, treeY + treeH * 0.50, treeW * 0.060, "", treeW * 0.032);
+    }
+
+    // 9. 社交钩子（fillText 渲染防 XSS）
+    ctx.fillStyle = "#f7faf6";
+    ctx.font = "600 " + Math.round(W * 0.042) + "px " + CN;
+    ctx.fillText(social, cx, socialTop + socialH / 2);
+
+    // 10. 胶囊 CTA
+    drawPill(ctx, cx, ctaTop + ctaH / 2, ctaW, ctaH, "长按识别 · 来挂祝福", W * 0.04);
+
+    // 11. 二维码卡（白底圆角 + 暖金细边；二维码本体不加滤镜/半透明遮罩，保持黑白高对比）
+    const qrX = Math.round(cx - qrSize / 2);
+    const qrY = qrCardTop + qrPad;
+    const qrCenterY = qrCardTop + qrCardH / 2;
+    drawGlow(ctx, cx, qrCenterY, qrSize * 0.68, "rgba(230,201,138,0.20)");
+    ctx.fillStyle = "#fffdf6";
+    roundRectPath(ctx, qrX - qrPad, qrCardTop, qrSize + qrPad * 2, qrSize + qrPad * 2, Math.round(W * 0.03));
+    ctx.fill();
+    ctx.strokeStyle = "rgba(210,181,121,0.85)";
+    ctx.lineWidth = Math.max(1, Math.round(W * 0.0026));
+    ctx.stroke();
 
     const qrCanvas = buildQrCanvas();
     if (qrCanvas) {
       ctx.drawImage(qrCanvas, qrX, qrY, qrSize, qrSize);
     }
 
-    // 提示文字
-    ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#f5f8f4";
-    ctx.font = "600 " + Math.round(W * 0.04) + "px " + CN;
-    ctx.fillText("长按识别二维码，来挂祝福", cx, qrY + qrSize + gap + Math.round(W * 0.04));
+    // 12. 二维码下方提示（第一行）
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 " + hintFs + "px " + CN;
+    ctx.fillText("长按识别二维码，来挂祝福", cx, hintTop + hintH / 2);
 
-    // 底部英文祝福
-    ctx.fillStyle = "rgba(210,181,121,0.85)";
-    ctx.font = "italic 600 " + Math.round(W * 0.038) + "px Georgia, serif";
-    ctx.fillText("Merry Christmas", cx, footerTop + footerH - Math.round(W * 0.03));
+    // 13. 二维码下方英文邀请（第二行，斜体手写感）
+    ctx.fillStyle = "rgba(230,201,138,0.92)";
+    ctx.font = "italic 600 " + merryFs + "px Georgia, 'Segoe Script', 'Brush Script MT', serif";
+    ctx.fillText("Merry Christmas · 来自 YKDX 的圣诞邀请", cx, merryTop + merryH / 2);
 
-    // 6. 金色内边框
-    const m = Math.round(W * 0.024);
-    ctx.strokeStyle = "rgba(210,181,121,0.4)";
-    ctx.lineWidth = Math.max(1, Math.round(W * 0.003));
-    roundRectPath(ctx, m, m, W - m * 2, canvas.height - m * 2, Math.round(W * 0.05));
+    // 14. 弱化外框：细金边 + 四角小星星
+    const m = Math.round(W * 0.026);
+    ctx.strokeStyle = "rgba(210,181,121,0.28)";
+    ctx.lineWidth = Math.max(1, Math.round(W * 0.0015));
+    roundRectPath(ctx, m, m, W - m * 2, H - m * 2, Math.round(W * 0.04));
     ctx.stroke();
+    const cs = W * 0.016;
+    const ci = m + cs * 0.9;
+    drawStar(ctx, ci, ci, cs, cs * 0.42, 5, "#d2b579");
+    drawStar(ctx, W - ci, ci, cs, cs * 0.42, 5, "#d2b579");
+    drawStar(ctx, ci, H - ci, cs, cs * 0.42, 5, "#d2b579");
+    drawStar(ctx, W - ci, H - ci, cs, cs * 0.42, 5, "#d2b579");
 
     return canvas;
   }
