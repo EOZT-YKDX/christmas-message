@@ -602,7 +602,7 @@
 
     // 动态文案：祝福数 > 0 用「缺位」钩子，否则用「首挂」钩子（经 fillText 渲染，天然防 XSS）
     const mainTitle = count > 0 ? "缺你的祝福，这棵树还没亮" : "帮我挂满这棵圣诞树";
-    const subTitle = "YKDX 的圣诞树 · Merry Christmas";
+    const subTitle = treeTitle() + " 的圣诞树 · Merry Christmas";
     const social = count > 0 ? "已有 " + count + " 位朋友挂上祝福，就差你啦" : "第 1 份祝福，会是谁写的？";
 
     // 尺寸布局（全部相对 W，保证不同尺寸比例一致）
@@ -727,10 +727,16 @@
     ctx.fillText(mainTitle, cx, mainTitleTop + mainTitleFs / 2);
     ctx.restore();
 
-    // 副标题（字号略小、颜色弱于主标题）
+    // 副标题（字号略小、颜色弱于主标题；动态名称过长时按宽度自动缩小，防止溢出）
     ctx.fillStyle = "rgba(233,207,150,0.78)";
-    ctx.font = "600 " + subTitleFs + "px " + CN;
-    ctx.fillText(subTitle, cx, subTitleTop + subTitleFs / 2);
+    const subTitleMaxW = W - topPad * 2;
+    let subTitleDrawFs = subTitleFs;
+    ctx.font = "600 " + subTitleDrawFs + "px " + CN;
+    if (ctx.measureText(subTitle).width > subTitleMaxW) {
+      subTitleDrawFs = Math.floor(subTitleFs * subTitleMaxW / ctx.measureText(subTitle).width);
+      ctx.font = "600 " + subTitleDrawFs + "px " + CN;
+    }
+    ctx.fillText(subTitle, cx, subTitleTop + subTitleDrawFs / 2);
 
     // 主标题上方小丝带蝴蝶结（点缀，不侵占标题）
     drawBow(ctx, cx, Math.round(topPad * 0.68), Math.round(W * 0.022));
@@ -835,7 +841,7 @@
     ctx.fillText("长按识别二维码，来挂祝福", cx, hintTop + hintH / 2);
 
     // 12. 二维码下方英文邀请（第二行，斜体手写感，暖金渐变 + 轻微发光）
-    const merryText = "Merry Christmas · 来自 YKDX 的圣诞邀请";
+    const merryText = "Merry Christmas · 来自 " + treeTitle() + " 的圣诞邀请";
     ctx.save();
     const merryGrad = ctx.createLinearGradient(0, merryTop, 0, merryTop + merryH);
     merryGrad.addColorStop(0, "#f7d488");
@@ -844,7 +850,13 @@
     ctx.shadowColor = "rgba(240,190,110,0.55)";
     ctx.shadowBlur = Math.round(W * 0.012);
     ctx.fillStyle = merryGrad;
-    ctx.font = "italic 600 " + merryFs + "px Georgia, 'Segoe Script', 'Brush Script MT', serif";
+    const merryMaxW = W - topPad * 2;
+    let merryDrawFs = merryFs;
+    ctx.font = "italic 600 " + merryDrawFs + "px Georgia, 'Segoe Script', 'Brush Script MT', serif";
+    if (ctx.measureText(merryText).width > merryMaxW) {
+      merryDrawFs = Math.floor(merryFs * merryMaxW / ctx.measureText(merryText).width);
+      ctx.font = "italic 600 " + merryDrawFs + "px Georgia, 'Segoe Script', 'Brush Script MT', serif";
+    }
     const merryTextW = ctx.measureText(merryText).width;
     ctx.fillText(merryText, cx, merryTop + merryH / 2);
     ctx.restore();
