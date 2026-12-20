@@ -57,8 +57,11 @@
         <div class="ornament-picker" id="ornament-picker" role="radiogroup" aria-label="选择挂件类型"></div>
 
         <label class="field" for="nickname">昵称</label>
-        <input class="input" id="nickname" name="nickname" type="text" maxlength="20"
-               placeholder="你的名字（1-20 字）" autocomplete="nickname">
+        <div class="nickname-row">
+          <input class="input" id="nickname" name="nickname" type="text" maxlength="20"
+                 placeholder="你的名字（1-20 字）" autocomplete="nickname">
+          <button class="anon-toggle" id="btn-anon" type="button" aria-pressed="false">匿名</button>
+        </div>
 
         <label class="field" for="message">祝福语</label>
         <textarea class="input" id="message" name="message" rows="3" maxlength="200"

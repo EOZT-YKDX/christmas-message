@@ -54,6 +54,7 @@
   const subtitleEl = $("tree-subtitle");
   const picker = $("ornament-picker");
   const nicknameEl = $("nickname");
+  const anonBtn = $("btn-anon");
   const messageEl = $("message");
   const positionHint = $("position-hint");
   const submitBtn = $("btn-submit");
@@ -86,6 +87,7 @@
   let ornaments = [];
   let allOrnaments = [];
   let isOwner = false;
+  let isAnon = false;
   let selectedType = "red-bauble";
   let selectedPos = null;
   let currentTreeIndex = 0;
@@ -1334,15 +1336,15 @@
       toast("请先点击树上的位置");
       return;
     }
-    const nickname = nicknameEl.value.trim();
+    const nickname = isAnon ? "匿名" : nicknameEl.value.trim();
     const message = messageEl.value.trim();
-    if (!nickname) {
+    if (!isAnon && !nickname) {
       toast("请填写昵称");
       nicknameEl.focus();
       return;
     }
-    // 本棵树上已存在该昵称时提示换一个（隐藏挂件不计入，名字已释放）
-    if (treeOrnaments().some(function (o) { return o.nickname === nickname; })) {
+    // 本棵树上已存在该昵称时提示换一个（隐藏挂件不计入，名字已释放）；匿名送出不限重名
+    if (!isAnon && treeOrnaments().some(function (o) { return o.nickname === nickname; })) {
       toast("这个名字已经有人用了，换一个吧");
       nicknameEl.focus();
       return;
@@ -1649,6 +1651,17 @@
     renderQrCode();
     stage.addEventListener("click", onStageClick);
     submitBtn.addEventListener("click", onSubmit);
+    anonBtn.addEventListener("click", function () {
+      isAnon = !isAnon;
+      anonBtn.setAttribute("aria-pressed", String(isAnon));
+      nicknameEl.disabled = isAnon;
+      if (isAnon) {
+        nicknameEl.value = "";
+        nicknameEl.placeholder = "匿名送出（树主不可见）";
+      } else {
+        nicknameEl.placeholder = "你的名字（1-20 字）";
+      }
+    });
     wallToggle.addEventListener("click", function () {
       wallExpanded = !wallExpanded;
       renderWall();
