@@ -1240,7 +1240,56 @@
 }
 
 .tree-cta {
-  width: 100%;
-  max-width: 400px;
-  margin: 24px auto calc(clamp(24px, 4vh, 40px) + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  margin-bottom: calc(clamp(20px, 4vh, 28px) + env(safe-area-inset-bottom));
+}
+
+.tree-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: min(280px, 86vw);
+  min-height: 42px;
+  padding: 0 20px;
+  margin: 22px auto 0;
+  border-radius: 999px;
+  background: rgba(8, 30, 24, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(240, 215, 150, 0.55);
+  color: #f7f1df;
+  font: 500 15px/1.4 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease,
+    transform 0.2s var(--ease-out), box-shadow 0.2s ease;
+}
+
+.tree-cta__btn:hover {
+  color: #f0d796;
+  border-color: rgba(240, 215, 150, 0.9);
+  background: rgba(8, 30, 24, 0.85);
+  transform: translateY(-1px);
+}
+
+.tree-cta__btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.tree-cta__btn:focus-visible {
+  outline: 2px solid rgba(240, 215, 150, 0.9);
+  outline-offset: 3px;
+}
+
+.tree-cta__icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.tree-cta__label {
+  line-height: 1.2;
 }
