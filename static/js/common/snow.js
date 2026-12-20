@@ -46,7 +46,7 @@
       speed: near ? 0.9 + Math.random() * 0.9 : 0.25 + Math.random() * 0.5,
       drift: near ? (Math.random() - 0.5) * 1.2 : (Math.random() - 0.5) * 0.5,
       sway: near ? 0.4 + Math.random() * 0.5 : 0.15 + Math.random() * 0.25,
-      alpha: near ? 0.36 + Math.random() * 0.16 : 0.10 + Math.random() * 0.12,
+      alpha: near ? 0.55 + Math.random() * 0.30 : 0.20 + Math.random() * 0.20,
       phase: Math.random() * Math.PI * 2
     };
   }
