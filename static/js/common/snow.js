@@ -43,7 +43,7 @@
       y: initial ? Math.random() * h : -20,
       near: near,
       size: near ? 25 + Math.random() * 10 : 10 + Math.random() * 8,
-      speed: near ? 1.1 + Math.random() * 1.1 : 0.3 + Math.random() * 0.6,
+      speed: near ? 0.9 + Math.random() * 0.9 : 0.25 + Math.random() * 0.5,
       drift: near ? (Math.random() - 0.5) * 1.2 : (Math.random() - 0.5) * 0.5,
       sway: near ? 0.4 + Math.random() * 0.5 : 0.15 + Math.random() * 0.25,
       alpha: near ? 0.36 + Math.random() * 0.16 : 0.10 + Math.random() * 0.12,
@@ -55,7 +55,7 @@
     const mobile = w < 768;
     const count = reduceMotion
       ? 26
-      : Math.min(70, Math.round((w * h) / 19000 * (mobile ? 0.7 : 0.72)));
+      : Math.min(85, Math.round((w * h) / 14000 * (mobile ? 0.7 : 0.72)));
     flakes = [];
     for (let i = 0; i < count; i++) flakes.push(makeFlake(true));
   }
