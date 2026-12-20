@@ -134,7 +134,7 @@
   isolation: isolate;
   /* 挂件采用固定像素尺寸，不随树放大；container-type 保留以兼容旧布局 */
   container-type: inline-size;
-  --ornament-size: clamp(32px, 4.6vh, 39px);
+  --ornament-size: clamp(35px, 5vh, 43px);
 }
 
 /* 全屏场景背景层：覆盖整个视口，位于默认深绿颗粒背景之上、所有内容之下 */
