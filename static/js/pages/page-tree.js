@@ -77,6 +77,7 @@
   const btnCopyLink = $("btn-copy-link");
   const btnCopyText = $("btn-copy-text");
   const btnDownloadCard = $("btn-download-card");
+  const btnCreateMyTree = $("btn-create-my-tree");
   const qrCode = $("qr-code");
 
   // ---------- 状态 ----------
@@ -1628,6 +1629,15 @@
     $("tree-page").classList.add("is-missing");
   }
 
+  function createPageUrl() {
+    var h = (location.hostname || "").toLowerCase();
+    var local = location.protocol === "file:" ||
+      h === "localhost" ||
+      h === "127.0.0.1" ||
+      h === "0.0.0.0";
+    return local ? "./create.html" : "/create";
+  }
+
   function init() {
     slug = (new URLSearchParams(location.search).get("slug") || "").trim();
     if (!slug) {
@@ -1654,6 +1664,9 @@
       doCopy(buildShareText(getShareUrl()), "文案已复制");
     });
     btnDownloadCard.addEventListener("click", downloadCard);
+    btnCreateMyTree.addEventListener("click", function () {
+      location.href = createPageUrl();
+    });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         if (!ownerPanel.hidden) closeOwnerPanel();

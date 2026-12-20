@@ -1238,3 +1238,9 @@
 .share-card__download:hover {
   background: linear-gradient(135deg, #b63b41, #8f2f33);
 }
+
+.tree-cta {
+  width: 100%;
+  max-width: 400px;
+  margin: 24px auto calc(clamp(24px, 4vh, 40px) + env(safe-area-inset-bottom));
+}
