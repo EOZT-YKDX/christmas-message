@@ -23,7 +23,7 @@
 
 /* 标题区与下方主内容之间预留呼吸空间（28–40px） */
 .tree-page .subtitle {
-  margin-bottom: 36px;
+  margin-bottom: 24px;
 }
 
 /* 浅色全屏背景下，标题与说明文字加投影保证可读 */
@@ -128,12 +128,13 @@
 /* 树框：保持圣诞树原始 512:800 比例，按视口高度自适应，完整显示、不被裁剪 */
 .tree-frame {
   position: relative;
-  height: clamp(280px, 40vh, 340px);
+  height: clamp(340px, 52vh, 460px);
   aspect-ratio: 512 / 800;
   z-index: 1;
   isolation: isolate;
-  /* 以树框宽度为尺寸容器，让挂件大小随树等比缩放 */
+  /* 挂件采用固定像素尺寸，不随树放大；container-type 保留以兼容旧布局 */
   container-type: inline-size;
+  --ornament-size: clamp(32px, 4.6vh, 39px);
 }
 
 /* 全屏场景背景层：覆盖整个视口，位于默认深绿颗粒背景之上、所有内容之下 */
@@ -214,8 +215,8 @@
 .ornament,
 .ghost {
   position: absolute;
-  /* 挂件尺寸随树框宽度等比缩放（512 宽画布中约 92px，与碰撞半径匹配） */
-  width: 18cqw;
+  /* 挂件固定像素尺寸，不随树放大；与碰撞半径（512 画布中 46px）比例一致 */
+  width: var(--ornament-size);
   transform: translate(-50%, -50%);
 }
 
@@ -228,7 +229,7 @@
 
 .ornament-fallback {
   display: none;
-  font-size: 18cqw;
+  font-size: var(--ornament-size);
   line-height: 1;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
 }
@@ -818,8 +819,8 @@
   /* 主舞台：左右两栏统一居中、同一行整体对齐 */
   .tree-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(360px, 420px);
-    gap: clamp(28px, 4vw, 56px);
+    grid-template-columns: minmax(0, 1.3fr) minmax(340px, 400px);
+    gap: clamp(20px, 3vw, 40px);
     width: min(1120px, 92vw);
     max-width: none;
     margin: 0 auto;
@@ -840,7 +841,7 @@
 
   /* 树舞台：落地、尺寸受控，径向聚光让彩虹树与深青背景分离 */
   .tree-page .tree-stage {
-    padding: 8px 14px 14px;
+    padding: 4px 10px 12px;
     border-radius: 20px;
   }
 
@@ -870,7 +871,8 @@
   }
 
   .tree-frame {
-    height: clamp(300px, 50vh, 440px);
+    height: clamp(380px, 56vh, 520px);
+    --ornament-size: clamp(35px, 5.8vh, 51px);
   }
 
   /* 多棵树切换标签弱化，不再用醒目红色胶囊 */
