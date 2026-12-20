@@ -54,6 +54,8 @@
   const subtitleEl = $("tree-subtitle");
   const picker = $("ornament-picker");
   const nicknameEl = $("nickname");
+  const nicknameWrap = $("nickname-wrap");
+  const nicknameMask = $("nickname-mask");
   const anonBtn = $("btn-anon");
   const messageEl = $("message");
   const positionHint = $("position-hint");
@@ -1655,12 +1657,16 @@
       isAnon = !isAnon;
       anonBtn.setAttribute("aria-pressed", String(isAnon));
       nicknameEl.disabled = isAnon;
+      nicknameWrap.classList.toggle("is-anon", isAnon);
       if (isAnon) {
         nicknameEl.value = "";
-        nicknameEl.placeholder = "匿名送出（树主不可见）";
+        nicknameEl.placeholder = "匿名状态下无需填写名字";
       } else {
         nicknameEl.placeholder = "你的名字（1-20 字）";
       }
+    });
+    nicknameMask.addEventListener("click", function () {
+      toast("匿名状态下不能输入名称哦");
     });
     wallToggle.addEventListener("click", function () {
       wallExpanded = !wallExpanded;

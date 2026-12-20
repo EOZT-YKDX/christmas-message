@@ -58,9 +58,15 @@
 
         <label class="field" for="nickname">昵称</label>
         <div class="nickname-row">
-          <input class="input" id="nickname" name="nickname" type="text" maxlength="20"
-                 placeholder="你的名字（1-20 字）" autocomplete="nickname">
-          <button class="anon-toggle" id="btn-anon" type="button" aria-pressed="false">匿名</button>
+          <div class="nickname-wrap" id="nickname-wrap">
+            <input class="input" id="nickname" name="nickname" type="text" maxlength="20"
+                   placeholder="你的名字（1-20 字）" autocomplete="nickname">
+            <div class="nickname-mask" id="nickname-mask" aria-hidden="true"></div>
+          </div>
+          <button class="anon-toggle" id="btn-anon" type="button" aria-pressed="false">
+            <span class="anon-toggle__icon" aria-hidden="true">🎭</span>
+            <span class="anon-toggle__label">匿名</span>
+          </button>
         </div>
 
         <label class="field" for="message">祝福语</label>
