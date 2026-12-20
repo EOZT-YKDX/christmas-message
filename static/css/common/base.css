@@ -318,11 +318,11 @@ body {
   height: auto;
 }
 
-/* 图片挂件：随树等比缩放，以顶部为轴做微风摇摆 */
+/* 图片挂件：随树等比缩放，绕顶部上方悬挂点摆动，与留言页挂件幅度一致 */
 .deco--ornament {
   width: clamp(30px, 3.2vw, 44px);
-  transform-origin: 50% 10%;
-  animation: deco-breeze var(--breeze-duration, 5s) ease-in-out var(--breeze-phase, 0s) infinite alternate;
+  transform-origin: 50% -12%;
+  animation: deco-breeze var(--breeze-duration, 3.4s) ease-in-out var(--breeze-phase, 0s) infinite alternate;
 }
 
 .deco--ornament img {
@@ -1027,8 +1027,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .home .tree-stage,
-  .tree,
-  .deco--ornament {
+  .tree {
     animation: none;
   }
 

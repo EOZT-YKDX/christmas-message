@@ -279,8 +279,8 @@
         span.style.top = pos.y + "%";
         span.style.zIndex = String(10 + idx);
         // 每款挂件独立摇摆时长/相位/角度，模拟微风摆动
-        span.style.setProperty("--breeze-duration", (4 + Math.random() * 2).toFixed(2) + "s");
-        span.style.setProperty("--breeze-phase", (Math.random() * 2).toFixed(2) + "s");
+        span.style.setProperty("--breeze-duration", (1.5 + Math.random() * 0.7).toFixed(2) + "s");
+        span.style.setProperty("--breeze-phase", (Math.random() * -4).toFixed(2) + "s");
         span.style.setProperty("--breeze-angle", "6deg");
 
         const img = document.createElement("img");
