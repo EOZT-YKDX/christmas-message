@@ -90,6 +90,7 @@
   let allOrnaments = [];
   let isOwner = false;
   let isAnon = false;
+  let savedNickname = "";
   let selectedType = "red-bauble";
   let selectedPos = null;
   let currentTreeIndex = 0;
@@ -1659,9 +1660,11 @@
       nicknameEl.disabled = isAnon;
       nicknameWrap.classList.toggle("is-anon", isAnon);
       if (isAnon) {
+        savedNickname = nicknameEl.value;
         nicknameEl.value = "";
-        nicknameEl.placeholder = "匿名状态下无需填写名字";
+        nicknameEl.placeholder = "无需填写名称";
       } else {
+        nicknameEl.value = savedNickname;
         nicknameEl.placeholder = "你的名字（1-20 字）";
       }
     });
