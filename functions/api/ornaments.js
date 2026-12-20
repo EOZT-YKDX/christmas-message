@@ -122,6 +122,16 @@ export async function onRequestPost({ request, env }) {
         return json({ ok: false, error: "提交过于频繁，请稍后再试" }, 429);
     }
 
+    // 昵称唯一性：同一棵圣诞树上已存在该可见昵称时拒绝（匿名不限重名）
+    if (nickname !== "匿名") {
+        const existing = await env.DB.prepare(
+            "SELECT id FROM ornaments WHERE tree_id = ?1 AND status = 'visible' AND nickname = ?2 LIMIT 1"
+        ).bind(tree.id, nickname).first();
+        if (existing) {
+            return json({ ok: false, error: "这个名字已经有人用了，换一个吧" }, 409);
+        }
+    }
+
     const xInt = Math.round(x);
     const yInt = Math.round(y);
 

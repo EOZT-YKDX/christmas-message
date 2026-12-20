@@ -1358,8 +1358,8 @@
       nicknameEl.focus();
       return;
     }
-    // 本棵树上已存在该昵称时提示换一个（隐藏挂件不计入，名字已释放）；匿名送出不限重名
-    if (!isAnon && treeOrnaments().some(function (o) { return o.nickname === nickname; })) {
+    // 这棵圣诞树上已存在该昵称时提示换一个（隐藏挂件不计入，名字已释放）；匿名送出不限重名
+    if (!isAnon && ornaments.some(function (o) { return o.nickname === nickname; })) {
       toast("这个名字已经有人用了，换一个吧");
       nicknameEl.focus();
       return;
