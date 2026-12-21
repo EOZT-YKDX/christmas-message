@@ -114,6 +114,13 @@ export async function onRequestPatch({ request, env, params }) {
         if (!title || title.length > 100) {
             return json({ ok: false, error: "标题不能为空且不超过 100 字" }, 400);
         }
+        // 名称唯一性：改名时检测与其他树重名（排除当前这棵树本身）
+        const dupTitle = await env.DB.prepare(
+            "SELECT id FROM trees WHERE title = ?1 AND id != ?2 LIMIT 1"
+        ).bind(title, tree.id).first();
+        if (dupTitle) {
+            return json({ ok: false, error: "这个圣诞树名称已被使用，请换一个" }, 409);
+        }
         updates.push("title = ?" + (updates.length + 1));
         values.push(title);
     }
