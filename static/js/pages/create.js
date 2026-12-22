@@ -708,10 +708,9 @@
           password: state.password
         })
       });
-      // owner_token / secret_code 仅写入 localStorage，不打印、不落日志
+      // owner_token 仅写入 localStorage，不打印、不落日志
       try {
         localStorage.setItem("owner_token:" + data.slug, data.owner_token);
-        localStorage.setItem("secret_code:" + data.slug, data.secret_code);
       } catch (e) {}
       location.href = "tree.html?slug=" + encodeURIComponent(data.slug);
     } catch (err) {

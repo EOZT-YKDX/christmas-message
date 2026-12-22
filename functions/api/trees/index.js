@@ -2,7 +2,7 @@
  * 圣诞树接口：创建
  * POST /api/trees
  * 入参：title（树标题）、owner_name（创建者昵称）、password（用户设置的登录密码）
- * 产出：id、slug、secret_code（5 位大写字母数字）、owner_token、share_path
+ * 产出：id、slug、owner_token、share_path
  */
 
 function json(data, status) {
@@ -42,7 +42,6 @@ const BACKGROUND_TYPES = new Set([
 
 // 使用 crypto.getRandomValues 生成不可预测的随机串（不依赖 Math.random）
 const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
-const SECRET_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 去掉易混淆的 0/O/1/I
 
 function randomString(length, alphabet) {
     const bytes = new Uint8Array(length);
@@ -109,15 +108,13 @@ export async function onRequestPost({ request, env }) {
         return json({ ok: false, error: "这个圣诞树名称已被使用，请换一个" }, 409);
     }
 
-    // 生成唯一 slug / secret_code，冲突则重试
+    // 生成唯一 slug，冲突则重试
     let slug = "";
-    let secretCode = "";
     for (let attempt = 0; attempt < 8; attempt++) {
         slug = randomString(8, SLUG_ALPHABET);
-        secretCode = randomString(5, SECRET_ALPHABET);
         const dup = await env.DB.prepare(
-            "SELECT 1 FROM trees WHERE slug = ?1 OR secret_code = ?2 LIMIT 1"
-        ).bind(slug, secretCode).first();
+            "SELECT 1 FROM trees WHERE slug = ?1 LIMIT 1"
+        ).bind(slug).first();
         if (!dup) break;
         if (attempt === 7) {
             return json({ ok: false, error: "生成标识冲突，请重试" }, 500);
@@ -130,12 +127,12 @@ export async function onRequestPost({ request, env }) {
     const passwordHash = passwordSalt + ":" + (await hashPassword(password, passwordSalt));
 
     const info = await env.DB.prepare(
-        "INSERT INTO trees (slug, title, owner_name, secret_code, owner_token, tree_type, topper_type, background_type, hide_messages, password, password_plaintext) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)"
-    ).bind(slug, title, ownerName, secretCode, ownerToken, treeType, topperType, backgroundType, hideMessages, passwordHash, password).run();
+        "INSERT INTO trees (slug, title, owner_name, secret_code, owner_token, tree_type, topper_type, background_type, hide_messages, password, password_plaintext) VALUES (?1, ?2, ?3, ?1, ?4, ?5, ?6, ?7, ?8, ?9, ?10)"
+    ).bind(slug, title, ownerName, ownerToken, treeType, topperType, backgroundType, hideMessages, passwordHash, password).run();
 
     const id = Number(info.meta.last_row_id);
     const tree = await env.DB.prepare(
-        "SELECT id, slug, title, owner_name, secret_code, owner_token, tree_type, topper_type, background_type, hide_messages, created_at, updated_at FROM trees WHERE id = ?1"
+        "SELECT id, slug, title, owner_name, owner_token, tree_type, topper_type, background_type, hide_messages, created_at, updated_at FROM trees WHERE id = ?1"
     ).bind(id).first();
 
     return json({

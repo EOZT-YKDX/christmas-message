@@ -1,6 +1,6 @@
 /**
  * 圣诞树接口：查询 / 修改
- * GET   /api/trees/[slug] —— 树信息 + 可见挂件列表（不含 secret_code / owner_token）
+ * GET   /api/trees/[slug] —— 树信息 + 可见挂件列表（不含 owner_token）
  * PATCH /api/trees/[slug] —— 凭 owner_token 修改样式或隐藏留言（树名创建后不可修改）
  */
 
@@ -45,7 +45,7 @@ const BACKGROUND_TYPES = new Set([
     "aurora-globe", "nutcracker-theatre"
 ]);
 
-// 公开字段：绝不含 secret_code / owner_token
+// 公开字段：绝不含 owner_token
 const PUBLIC_FIELDS = "id, slug, title, owner_name, hide_messages, tree_type, topper_type, background_type, created_at, updated_at";
 
 export async function onRequestGet({ request, env, params }) {

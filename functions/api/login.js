@@ -41,7 +41,7 @@ async function hashPassword(password, salt) {
         .join("");
 }
 
-// 固定窗口限流：复用 lookup_limits 表，同一 IP 窗口内超过阈值则拒绝
+// 固定窗口限流：登录限流表（lookup_limits），同一 IP 窗口内超过阈值则拒绝
 async function checkRateLimit(env, ipHash) {
     const now = Math.floor(Date.now() / 1000);
     const windowStart = Math.floor(now / RATE_LIMIT_WINDOW) * RATE_LIMIT_WINDOW;

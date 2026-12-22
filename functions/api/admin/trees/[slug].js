@@ -47,8 +47,8 @@ const BACKGROUND_TYPES = new Set([
     "aurora-globe", "nutcracker-theatre"
 ]);
 
-// 管理员可见的完整树字段：含 secret_code 与 password_plaintext（创建者密码明文），不含 owner_token（管理凭证不对外暴露）
-const ADMIN_FIELDS = "id, slug, title, owner_name, secret_code, password_plaintext, hide_messages, tree_type, topper_type, background_type, created_at, updated_at";
+// 管理员可见的完整树字段：含 password_plaintext（创建者密码明文），不含 owner_token（管理凭证不对外暴露）
+const ADMIN_FIELDS = "id, slug, title, owner_name, password_plaintext, hide_messages, tree_type, topper_type, background_type, created_at, updated_at";
 
 // 管理员鉴权：未配置密钥或密钥不匹配均返回 403 Forbidden，不打印密钥到日志
 function requireAdmin(request, env) {

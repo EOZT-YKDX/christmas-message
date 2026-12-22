@@ -1658,7 +1658,7 @@
   function init() {
     slug = (new URLSearchParams(location.search).get("slug") || "").trim();
     if (!slug) {
-      showError("缺少 slug，请通过首页创建或输入暗号进入");
+      showError("缺少 slug，请通过首页创建进入");
       return;
     }
     initPicker();
